@@ -1,0 +1,101 @@
+{
+  "project": "Reelwatch (Deadlock-Inspired Movie Tracker)",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Supabase Setup, Schema SQL & Auth Helpers",
+      "description": "Instalează @supabase/supabase-js și @supabase/ssr (dacă nu sunt deja instalate). Creează supabase/schema.sql cu tabelele profiles (id, username, avatar_url, role, created_at), user_movies (user_id, tmdb_id, status ['watchlist'|'watching'|'watched'|'archived'], liked, user_rating, updated_at, UNIQUE(user_id, tmdb_id)) și featured_override (id, tmdb_id, updated_by, updated_at), toate cu RLS activat. Configurează utilitarele Supabase SSR (browser/server) în src/lib/supabase/ și tipurile stricte în src/types/database.ts (fără any). Actualizează src/lib/supabase.ts dacă e nevoie să re-exporte helper-ul browser.",
+      "files": [
+        "package.json",
+        "supabase/schema.sql",
+        "src/lib/supabase.ts",
+        "src/lib/supabase/client.ts",
+        "src/lib/supabase/server.ts",
+        "src/types/database.ts"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 2,
+      "title": "Autentificare (/login) & Protecție Rute",
+      "description": "Verifică ghidul Next.js 16 din node_modules/next/dist/docs/ înainte de a crea middleware/proxy pentru refresh sesiune Supabase și protejarea rutelor /watchlist, /library, /archive, /profile și /admin. Construiește /login cu tab-uri Sign In / Sign Up respectând docs/design_system.md (#0D1617, #142123, #223638, #2EE59D, Cinzel + Inter) și Server Actions pentru login/signup/logout.",
+      "files": [
+        "src/app/login/page.tsx",
+        "src/components/auth/AuthForm.tsx",
+        "src/app/actions/auth.ts",
+        "src/proxy.ts"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 3,
+      "title": "Pagina de Detalii Film (/movie/[id]) & Acțiuni Reale",
+      "description": "Rezolvă 404 prin ruta dinamică src/app/movie/[id]/page.tsx (cu `await params` conform Next.js 16). Extinde helper-ul TMDB cu getMovieDetails(id) (sinopsis, durată, an, genuri, cast principal, trailer YouTube key). Creează Server Actions în src/app/actions/movies.ts pentru upsert în user_movies (Watchlist, Watching, Watched, Archive, Like, StarRating). Leagă link-urile din HeroBanner.tsx și MovieCard.tsx către /movie/[id], adaugă butoane rapide Like/Watched pe hover și întunecă gradientul de jos pe MovieCard pentru lizibilitate.",
+      "files": [
+        "src/app/actions/movies.ts",
+        "src/app/movie/[id]/page.tsx",
+        "src/components/MovieActions.tsx",
+        "src/components/MovieCard.tsx",
+        "src/components/HeroBanner.tsx"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 4,
+      "title": "Tab-urile din Navbar: Watchlist, Library, Archive, Discover & Search",
+      "description": "Creează paginile /watchlist (status='watchlist'), /library (status='watched', sortare după rating/dată), /archive (status='archived') și /discover (search live + filtre gen/an din TMDB /discover/movie). Conectează bara de search din src/components/Navbar.tsx cu debounce 300ms către /discover?q=... și marchează link-ul activ dinamic prin usePathname(). Folosește `await searchParams` în Next.js 16.",
+      "files": [
+        "src/components/Navbar.tsx",
+        "src/components/DiscoverControls.tsx",
+        "src/app/watchlist/page.tsx",
+        "src/app/library/page.tsx",
+        "src/app/archive/page.tsx",
+        "src/app/discover/page.tsx"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 5,
+      "title": "Profil (/profile) & Sistem Dinamic de Level",
+      "description": "Creează src/lib/progression.ts pentru calcul dinamic din watchedCount: level = Math.floor(watchedCount / 5) + 1, progressPct către nivelul următor și rank noir (1-4 Viewer, 5-10 Archivist, 11-20 Noir Critic, 21+ Auteur). Construiește src/app/profile/page.tsx cu avatar, bara XP, statistici (Watched, Liked, Watchlist, Top Genres), filme apreciate recent și Sign Out. Înlocuiește 'LVL 42' hardcoded din src/components/Navbar.tsx cu nivelul real (sau link spre /login dacă userul nu e logat).",
+      "files": [
+        "src/lib/progression.ts",
+        "src/app/profile/page.tsx",
+        "src/components/Navbar.tsx",
+        "src/app/layout.tsx"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 6,
+      "title": "Algoritm de Recomandări & Featured Override pe Homepage",
+      "description": "Implementează src/lib/recommendations.ts: ia ultimele 3-5 filme cu liked=true sau user_rating>=8 din user_movies, cheamă TMDB /movie/{id}/recommendations pentru fiecare, elimină filmele deja urmărite, sortează după frecvență + rating și returnează top 12 (fallback la trending/top_rated pentru user nou/delogat). Leagă rezultatul în rândul RECOMMENDED REELS din src/app/page.tsx și citește featured_override pentru HeroBanner.",
+      "files": [
+        "src/lib/recommendations.ts",
+        "src/app/page.tsx"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    },
+    {
+      "id": 7,
+      "title": "Dashboard Admin (/admin)",
+      "description": "Construiește src/app/admin/page.tsx protejat strict server-side (verifică profile.role === 'admin', altfel redirect('/')). Include: carduri overview (total useri, filme urmărite/apreciate, top filme), Hero Manager (căutare TMDB + salvare în featured_override), și tabel utilizatori cu Server Action pentru schimbare rol ('user' <-> 'admin'). Afișează link spre /admin în /profile doar pentru admini.",
+      "files": [
+        "src/app/actions/admin.ts",
+        "src/app/admin/page.tsx",
+        "src/components/admin/HeroManager.tsx",
+        "src/components/admin/UsersTable.tsx",
+        "src/app/profile/page.tsx"
+      ],
+      "status": "completed",
+      "validation": "npx tsc --noEmit && npm run lint"
+    }
+  ],
+  "current_step_id": 7
+}

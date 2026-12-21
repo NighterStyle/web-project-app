@@ -1,14 +1,23 @@
-# Testing Strategy & Playwright / E2E Workflows
+# Testing & Validation Strategy
 
-## Niveluri de Testare
-1. **Verificare Statică (Obligatorie la fiecare pas)**:
-   - `npm run lint` (ESLint 9)
-   - `npx tsc --noEmit` (Verificare tipuri TypeScript)
+## Protocol de Validare (Varianta A: Rapidă & Strictă)
+Conform deciziei de arhitectură, **nu** folosim Playwright sau framework-uri greoaie de E2E în această etapă. Validarea fiecărui pas de execuție se face strict prin:
 
-2. **Teste E2E (Playwright)**:
-   - Folosite pentru fluxurile critice ale utilizatorului: Autentificare (Login/Register), Navigare protejată, Tranzacții/Formulare cheie.
-   - Fiecare test E2E trebuie să fie determinist, independent și să ruleze pe un mediu de test sau local (`localhost:3000`).
+1. **Verificare Statică de Tipuri (Zero Erori TypeScript)**:
+   ```bash
+   npx tsc --noEmit
+   ```
+   Niciun fișier nu este acceptat dacă conține erori de compilare sau tipuri `any` nejustificate.
 
-3. **Teste de Integrare & API (Supabase)**:
-   - Verificarea politicilor RLS (Row Level Security) pentru tabelele Supabase.
-   - Asigurarea că un utilizator neautentificat sau fără drepturi primește `401/403`.
+2. **Linter & Code Style**:
+   ```bash
+   npm run lint
+   ```
+   Codul trebuie să fie curat, fără warning-uri sau erori de sintaxă.
+
+3. **Verificare Vizuală & Runtime**:
+   - Dev serverul Turbopack (`next dev`) trebuie să compileze paginile fără erori de runtime.
+   - Confirmare vizuală a temei Modern Emerald / Midnight (`slate-950`, accente `emerald-400`, carduri `slate-900/80`).
+
+4. **Regula Anti-Regresie**:
+   - Nu se trece la pasul următor dacă pasul curent are erori de linter sau TypeScript nerezolvate.

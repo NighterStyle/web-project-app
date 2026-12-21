@@ -8,6 +8,7 @@ Această structură modulară asigură că AI-ul încarcă doar fișierele relev
 |---|---|---|
 | **Reguli Generale & Orchestrare** | [`/AGENTS.md`](file:///Users/cristian/web-project-app/AGENTS.md) | La începutul oricărei sesiuni de lucru |
 | **Arhitectură & Tehnologii** | [`docs/architecture.md`](file:///Users/cristian/web-project-app/docs/architecture.md) | Când se creează module noi, rute, pagini sau integrări Supabase |
+| **Design System (Reelwatch Noir)** | [`docs/design_system.md`](file:///Users/cristian/web-project-app/docs/design_system.md) | Înainte de a crea sau modifica orice componentă UI, stil sau layout |
 | **Convenții de Cod (Karpathy-style)** | [`docs/conventions.md`](file:///Users/cristian/web-project-app/docs/conventions.md) | Înainte de a scrie orice linie de cod sau refactorizare |
 | **Lucruri de Evitat (Anti-Patterns)** | [`docs/things_to_avoid.md`](file:///Users/cristian/web-project-app/docs/things_to_avoid.md) | Pentru a preveni erori comune de AI (hallucinații Next 16, slop) |
 | **Pre-validare & Hardening** | [`docs/pre_validation.md`](file:///Users/cristian/web-project-app/docs/pre_validation.md) | Înainte de a începe orice task nou (verificare mediu/git) |
