@@ -1,28 +1,26 @@
 # Working Memory & Session State
 
-Acest fișier păstrează contextul activ și starea proiectului între sesiuni.
+## Stare Curenta
+- **Aplicatie**: Reelwatch (`main`, sincronizat cu `origin/main`).
+- **Schema**: `profiles`, `user_movies`, `featured_override` (RLS activat pe toate).
+- **Verificare**: `npx tsc --noEmit` si `npm run lint` trec fara erori.
 
-## Stare Curentă
-- **Aplicație**: **REELWATCH** (Deadlock-Inspired Movie Tracker).
-- **Design System**: [`docs/design_system.md`](file:///Users/cristian/web-project-app/docs/design_system.md) — `#0D1617`, `#142123`, `#223638`, `#2EE59D`, `#1E8A63`, `#E6EFEF`, `#8FA5A6`, `#F5B942`; `Cinzel` + `Inter`.
-- **Ramură Git activă**: `feature/ui-layout-and-components` (`main` intact).
-- **Status Plan**: **Toți cei 7 pași din `step_plan.json` sunt finalizați.**
-- **Validare**: `npx tsc --noEmit` (0 erori) și `npm run lint` (0 erori / 0 avertismente).
+## Modificari recente
+- **Fix prerender Next.js 16 pe `/` si `/discover`**: adaugat `await connection()` in `src/app/page.tsx` (`DashboardContent`) si in afara blocurilor `try/catch` din `src/lib/recommendations.ts` (`getFeaturedHeroOverride`, `getPersonalizedRecommendations`), pentru ca `@supabase/auth-js` apeleaza `Date.now()` in `getUser()`.
+- **Watchlist stabil**:
+  - `getUserCollectionMovies()` din `src/lib/user-movies.ts` accepta `orderBy: 'stable'` (`tmdb_id ASC` in loc de `updated_at DESC`), ca filmele sa nu mai sara pe prima pozitie cand apesi `WATCHING`.
+  - Creat `src/components/WatchlistGrid.tsx`: actualizare in-place pentru `watching` / `watchlist` fara `router.refresh()`, rollback izolat per card la eroare, fade-out (`opacity-0 scale-95`, 220ms) cand marchezi un film ca `watched`.
+  - `src/components/MovieCard.tsx` primeste optional `onStatusChange` si `isExiting`.
+- **Sortare client-side (`/watchlist` si `/library`)**:
+  - Creat `src/components/WatchlistSortMenu.tsx` (dropdown custom reutilizabil, generic, inchidere pe click in afara / `Escape`).
+  - `/watchlist`: `Date Added` (`created_at` DESC, tie-breaker `tmdb_id` ASC — fara `updated_at`), `Rating (Highest)` (TMDB), `Release Date (Newest)`.
+  - `/library`: mutat pe `src/components/LibraryGrid.tsx` cu `useMemo` si optiunile `Date Added`, `My Rating (Highest)`, `TMDB Rating (Highest)`, `Release Date (Newest)`.
+  - Adaugat `tmdbRating` si `createdAt` in `CollectionMovieItem` si `created_at` in `supabase/schema.sql` / `src/types/database.ts`. Daca tabela live din Supabase nu are inca `created_at`, aplicatia cade in siguranta pe `tmdb_id ASC`.
+- **Buton back contextual pe `/movie/[id]`**:
+  - `src/components/MovieCard.tsx` adauga `?from=library|watchlist|discover` in functie de ruta curenta (pe `/` nu pune query param).
+  - `src/app/movie/[id]/page.tsx` valideaza `from` printr-un map strict si afiseaza `BACK TO LIBRARY`, `BACK TO WATCHLIST`, `BACK TO DISCOVER` sau `BACK TO DASHBOARD`.
 
-## Progres Step Plan
-- [x] **Step 1**: Supabase Setup, Schema SQL (`supabase/schema.sql`, RLS, `current_user_role()`, trigger collision-safe) & Auth Helpers.
-- [x] **Step 2**: Autentificare (`/login`) & Protecție Rute (`src/proxy.ts`).
-- [x] **Step 3**: Pagina de Detalii Film (`/movie/[id]`) & Acțiuni Reale (`revalidatePath('/', 'layout')`).
-- [x] **Step 4**: Tab-urile din Navbar (`/watchlist`, `/library`, `/archive`, `/discover` & Search live).
-- [x] **Step 5**: Profil (`/profile`) & Sistem Dinamic de Level.
-- [x] **Step 6**: Motor unificat de recomandări bazat pe profil de gust + diversitate (vibe/keywords, `mapInBatches`, dual `/recommendations` + `/discover`, excludere `watching`/`watched`/`watchlist`/`archived`, filtre `eligible`, `vote_count.gte=1000`, `vote_average.gte=7.2`, max 1 film per regizor/franciză) & `featured_override`.
-- [x] **Step 7**: Dashboard Admin (`/admin`):
-  - Server Actions protejate în [`src/app/actions/admin.ts`](file:///Users/cristian/web-project-app/src/app/actions/admin.ts) (`searchMoviesForHero`, `setFeaturedHero`, `clearFeaturedHero`, `updateUserRole`).
-  - Componente [`src/components/admin/HeroManager.tsx`](file:///Users/cristian/web-project-app/src/components/admin/HeroManager.tsx) și [`src/components/admin/UsersTable.tsx`](file:///Users/cristian/web-project-app/src/components/admin/UsersTable.tsx).
-  - Pagina protejată [`src/app/admin/page.tsx`](file:///Users/cristian/web-project-app/src/app/admin/page.tsx) (overview stats, Hero Manager, Top Tracked Films, Users Table).
-  - Link **Admin** adăugat în [`src/app/profile/page.tsx`](file:///Users/cristian/web-project-app/src/app/profile/page.tsx) vizibil exclusiv pentru `role === 'admin'`.
-
-## Idei / Pași Viitori (Opțional)
-- Edit Profile (actualizare `username` / `avatar_url`).
-- Ruta `/auth/callback` dacă se activează confirmarea email / OAuth.
-- Recenzii text (`review` column pe `user_movies`).
+## De retinut / next
+- Migrare optionala in Supabase SQL Editor daca nu e rulata deja:
+  `alter table public.user_movies add column if not exists created_at timestamptz not null default now();`
+- Edit profile (`username`, `avatar_url`), ruta `/auth/callback` (daca se activeaza email confirm / OAuth) si recenzii text pe `user_movies`.

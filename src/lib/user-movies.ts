@@ -12,12 +12,15 @@ function mapStatusToCardStatus(status: UserMovieStatus): TrackingStatus {
 export interface CollectionMovieItem {
   movie: Movie
   userRating: number | null
+  tmdbRating: number
   liked: boolean
+  createdAt: string
   updatedAt: string
 }
 
 export async function getUserCollectionMovies(
-  statuses: UserMovieStatus[]
+  statuses: UserMovieStatus[],
+  options: { orderBy?: 'updated' | 'stable' } = {}
 ): Promise<{
   isAuthenticated: boolean
   items: CollectionMovieItem[]
@@ -31,12 +34,18 @@ export async function getUserCollectionMovies(
     return { isAuthenticated: false, items: [] }
   }
 
-  const { data: rows } = await supabase
+  const baseQuery = supabase
     .from('user_movies')
     .select('*')
     .eq('user_id', user.id)
     .in('status', statuses)
-    .order('updated_at', { ascending: false })
+
+  const { data: rows } =
+    options.orderBy === 'stable'
+      ? await baseQuery.order('tmdb_id', { ascending: true })
+      : await baseQuery
+          .order('updated_at', { ascending: false })
+          .order('tmdb_id', { ascending: true })
 
   if (!rows?.length) {
     return { isAuthenticated: true, items: [] }
@@ -62,13 +71,18 @@ export async function getUserCollectionMovies(
         review: details.overview,
         poster_url: details.posterUrl,
         progress: row.status === 'watched' ? 100 : 0,
-        created_at: row.updated_at,
+        created_at:
+          options.orderBy === 'stable'
+            ? (row.created_at ?? '')
+            : (row.created_at ?? row.updated_at),
       }
 
       return {
         movie,
         userRating: row.user_rating,
+        tmdbRating: details.rating,
         liked: row.liked,
+        createdAt: row.created_at ?? '',
         updatedAt: row.updated_at,
       }
     })

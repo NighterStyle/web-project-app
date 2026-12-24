@@ -17,6 +17,7 @@ export type UserMovie = {
   status: UserMovieStatus
   liked: boolean
   user_rating: number | null
+  created_at?: string
   updated_at: string
 }
 
@@ -56,6 +57,7 @@ export type Database = {
           status?: UserMovieStatus
           liked?: boolean
           user_rating?: number | null
+          created_at?: string
           updated_at?: string
         }
         Update: {

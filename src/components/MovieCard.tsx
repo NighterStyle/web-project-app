@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   StarIcon,
   FilmIcon,
@@ -30,8 +30,13 @@ export interface MovieCardProps {
   movie: Movie
   actionMode?: 'browse' | 'watchlist'
   isActive?: boolean
+  isExiting?: boolean
   toneIndex?: number
   className?: string
+  onStatusChange?: (
+    movieId: string,
+    nextStatus: UserMovieStatus
+  ) => Promise<{ error: string | null; authRequired?: boolean }>
 }
 
 const NOIR_BACKDROPS = [
@@ -41,6 +46,12 @@ const NOIR_BACKDROPS = [
   'from-[#1E8A63]/25 via-[#172426] to-[#0A1112]',
   'from-[#8FA5A6]/20 via-[#132022] to-[#080E0F]',
 ]
+
+const ORIGIN_BY_PATH: Record<string, string> = {
+  '/library': 'library',
+  '/watchlist': 'watchlist',
+  '/discover': 'discover',
+}
 
 function getInitialUserStatus(movie: Movie): UserMovieStatus | null {
   if (movie.userStatus !== undefined) return movie.userStatus
@@ -53,10 +64,19 @@ export function MovieCard({
   movie,
   actionMode = 'browse',
   isActive = false,
+  isExiting = false,
   toneIndex = 0,
   className,
+  onStatusChange,
 }: MovieCardProps) {
+  const pathname = usePathname()
   const router = useRouter()
+  const fromParam = Object.prototype.hasOwnProperty.call(ORIGIN_BY_PATH, pathname)
+    ? ORIGIN_BY_PATH[pathname]
+    : undefined
+  const movieHref = fromParam
+    ? `/movie/${movie.id}?from=${fromParam}`
+    : `/movie/${movie.id}`
   const [isPending, startTransition] = useTransition()
   const [localStatus, setLocalStatus] = useState<
     UserMovieStatus | null | undefined
@@ -152,6 +172,17 @@ export function MovieCard({
       targetStatus === 'watching' && prevStatus === 'watching'
         ? 'watchlist'
         : targetStatus
+
+    if (onStatusChange) {
+      startTransition(async () => {
+        const res = await onStatusChange(movie.id, nextStatus)
+        if (res.authRequired) {
+          router.push(`/login?next=/watchlist`)
+        }
+      })
+      return
+    }
+
     setLocalStatus(nextStatus)
     startTransition(async () => {
       const res = await setMovieStatus(tmdbId, nextStatus)
@@ -171,12 +202,17 @@ export function MovieCard({
 
   return (
     <Link
-      href={`/movie/${movie.id}`}
+      href={movieHref}
       className={cn(
-        'group relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden rounded-lg border bg-[#142123] transition-all duration-300 focus-visible:outline-none',
+        'group relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden rounded-lg border bg-[#142123] transition-all ease-out focus-visible:outline-none',
+        isExiting
+          ? 'pointer-events-none scale-95 opacity-0 duration-[220ms]'
+          : 'scale-100 opacity-100 duration-300',
         isActive
           ? 'border-[#2EE59D] shadow-[0_0_20px_-5px_rgba(46,229,157,0.5)]'
-          : 'border-[#223638] hover:border-[#2EE59D] hover:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)] focus-visible:border-[#2EE59D] focus-visible:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)]',
+          : actionMode === 'watchlist' && isWatching
+            ? 'border-purple-400/55 shadow-[0_0_18px_-5px_rgba(168,85,247,0.5)] hover:border-purple-400 hover:shadow-[0_0_22px_-4px_rgba(168,85,247,0.65)]'
+            : 'border-[#223638] hover:border-[#2EE59D] hover:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)] focus-visible:border-[#2EE59D] focus-visible:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)]',
         className
       )}
     >

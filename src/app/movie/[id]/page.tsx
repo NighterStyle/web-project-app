@@ -15,7 +15,16 @@ import { Badge } from '@/components/ui/Badge'
 
 interface MoviePageProps {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ from?: string }>
 }
+
+const BACK_LINKS: Record<string, { href: string; label: string }> = {
+  library: { href: '/library', label: 'BACK TO LIBRARY' },
+  watchlist: { href: '/watchlist', label: 'BACK TO WATCHLIST' },
+  discover: { href: '/discover', label: 'BACK TO DISCOVER' },
+}
+
+const DEFAULT_BACK_LINK = { href: '/', label: 'BACK TO DASHBOARD' }
 
 function formatRuntime(minutes: number | null): string | null {
   if (!minutes) return null
@@ -39,13 +48,18 @@ function MovieDetailSkeleton() {
   )
 }
 
-async function MovieDetailContent({ params }: MoviePageProps) {
-  const { id } = await params
+async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams])
   const movie = await getMovieDetails(id)
 
   if (!movie) {
     notFound()
   }
+
+  const from = typeof query.from === 'string' ? query.from : ''
+  const backLink = Object.prototype.hasOwnProperty.call(BACK_LINKS, from)
+    ? BACK_LINKS[from]
+    : DEFAULT_BACK_LINK
 
   const supabase = await createClient()
   const {
@@ -69,11 +83,11 @@ async function MovieDetailContent({ params }: MoviePageProps) {
     <div className="space-y-10 pb-12">
       <div>
         <Link
-          href="/"
+          href={backLink.href}
           className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-[#8FA5A6] uppercase transition-colors hover:text-[#2EE59D]"
         >
           <ArrowLeftIcon className="h-3.5 w-3.5" />
-          <span>Back to Dashboard</span>
+          <span>{backLink.label}</span>
         </Link>
       </div>
 
@@ -239,10 +253,10 @@ async function MovieDetailContent({ params }: MoviePageProps) {
   )
 }
 
-export default function MoviePage({ params }: MoviePageProps) {
+export default function MoviePage({ params, searchParams }: MoviePageProps) {
   return (
     <Suspense fallback={<MovieDetailSkeleton />}>
-      <MovieDetailContent params={params} />
+      <MovieDetailContent params={params} searchParams={searchParams} />
     </Suspense>
   )
 }

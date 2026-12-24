@@ -17,6 +17,7 @@ create table if not exists public.user_movies (
   status text not null default 'watchlist' check (status in ('watchlist', 'watching', 'watched')),
   liked boolean not null default false,
   user_rating smallint check (user_rating is null or (user_rating >= 1 and user_rating <= 10)),
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, tmdb_id)
 );

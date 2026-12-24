@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { ArrowRightIcon, BookmarkIcon } from '@heroicons/react/24/outline'
 import { HeroBanner } from '@/components/HeroBanner'
 import { MovieCard } from '@/components/MovieCard'
@@ -33,6 +34,7 @@ function DashboardSkeleton() {
 }
 
 async function DashboardContent() {
+  await connection()
   const hasTmdb = isTmdbConfigured()
   const [heroOverride, trending, watchlist] = await Promise.all([
     hasTmdb ? getFeaturedHeroOverride() : Promise.resolve(null),

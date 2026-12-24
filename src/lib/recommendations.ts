@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import {
   discoverMoviesBySignals,
@@ -379,6 +380,7 @@ function rerankForDiversity(
 }
 
 export async function getFeaturedHeroOverride(): Promise<FeaturedMovieHero | null> {
+  await connection()
   try {
     const supabase = await createClient()
     const { data: override } = await supabase
@@ -410,6 +412,7 @@ export async function getFeaturedHeroOverride(): Promise<FeaturedMovieHero | nul
 export async function getPersonalizedRecommendations(
   limit = 12
 ): Promise<PersonalizedRecommendationsResult> {
+  await connection()
   try {
     const supabase = await createClient()
     const {
