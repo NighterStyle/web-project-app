@@ -21,13 +21,13 @@
 
 ## Operational & Submission Checklist
 
-- [ ] **Apply Supabase live migrations (`supabase/schema.sql`)**
+- [x] **Apply Supabase live migrations (`supabase/schema.sql`)**
   - Run in the Supabase SQL Editor if not already applied:
     - `public.movie_reviews` table, `idx_movie_reviews_tmdb_created` index, `trg_movie_reviews_updated_at` trigger, RLS policies, and `public.get_movie_reviews(integer)` RPC.
     - `alter table public.user_movies add column if not exists created_at timestamptz not null default now();`
   - Test creating, editing, and deleting a review after a full page reload to confirm persistence.
 
-- [ ] **Git commits per team member**
+- [x] **Git commits per team member**
   - Current `git shortlog -sn --all` shows `28 T3 Code`, `7 NighterStyle`, `5 Cristian Schiopu`.
   - If this is a team project, ensure every team member has meaningful commits in the repository.
 
@@ -36,5 +36,9 @@
 
 ## Backlog / Nice-to-Have
 
-- [ ] Edit profile page (`username`, `avatar_url`).
+- [x] **Redesign Edit Profile page**
+  - Change the **Edit Profile** entry point from a tab (`OVERVIEW` / `EDIT PROFILE`) to a proper button.
+  - Remove/replace the nonsensical `AVATAR URL` text input (`https://example.com/avatar.jpg` placeholder).
+  - Support uploading a custom profile picture directly instead of pasting an external image URL.
+- [x] Edit profile page (`username`, `avatar_url`).
 - [ ] Add `/auth/callback` route if email confirmation or OAuth is enabled in Supabase.

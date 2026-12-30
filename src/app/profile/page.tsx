@@ -6,6 +6,7 @@ import {
   BookmarkIcon,
   CheckCircleIcon,
   HeartIcon,
+  PencilSquareIcon,
   ShieldCheckIcon,
   StarIcon,
 } from '@heroicons/react/24/outline'
@@ -194,6 +195,14 @@ async function ProfileContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/profile/edit"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2EE59D]/55 bg-[#1E8A63]/25 px-4 py-2 text-xs font-medium tracking-[0.1em] text-[#E6EFEF] uppercase transition-all hover:border-[#2EE59D] hover:bg-[#1E8A63]/45 hover:text-white hover:shadow-[0_0_18px_-5px_rgba(46,229,157,0.45)]"
+            >
+              <PencilSquareIcon className="h-4 w-4 text-[#2EE59D]" />
+              <span>Edit Profile</span>
+            </Link>
+
             {profile?.role === 'admin' && (
               <Link
                 href="/admin"
