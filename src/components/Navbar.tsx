@@ -1,9 +1,13 @@
 'use client'
 
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import {
+  Bars3Icon,
+  MagnifyingGlassIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline'
 import { UserIcon } from '@heroicons/react/24/solid'
 import type { NoirRank } from '@/lib/progression'
 import { cn } from '@/lib/utils'
@@ -26,15 +30,20 @@ export interface NavbarProps {
   user?: NavbarUser | null
 }
 
+function isNavItemActive(pathname: string | null, href: string): boolean {
+  if (pathname === null) {
+    return false
+  }
+  return href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname.startsWith(`${href}/`)
+}
+
 function NavLinksList({ pathname }: { pathname: string | null }) {
   return (
     <nav className="hidden items-center gap-5 md:flex lg:gap-7">
       {NAV_ITEMS.map((item) => {
-        const isActive =
-          pathname !== null &&
-          (item.href === '/'
-            ? pathname === '/'
-            : pathname === item.href || pathname.startsWith(`${item.href}/`))
+        const isActive = isNavItemActive(pathname, item.href)
 
         return (
           <Link
@@ -156,78 +165,242 @@ function NavbarSearch() {
   )
 }
 
-export function Navbar({ user = null }: NavbarProps) {
+function PhoneSearchTrigger({ isActive }: { isActive: boolean }) {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#223638] bg-[#0D1617]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-        {/* Left: Wordmark + Divider + Nav */}
-        <div className="flex min-w-0 items-center gap-6 lg:gap-8">
+    <Link
+      href="/search"
+      aria-label="Search films"
+      aria-current={isActive ? 'page' : undefined}
+      className={cn(
+        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-[#142123]/80 transition-colors sm:hidden',
+        isActive
+          ? 'border-[#2EE59D]/60 text-[#2EE59D]'
+          : 'border-[#223638] text-[#8FA5A6] hover:border-[#2EE59D]/45 hover:text-[#E6EFEF]'
+      )}
+    >
+      <MagnifyingGlassIcon className="h-4 w-4" />
+    </Link>
+  )
+}
+
+function ActivePhoneSearchTrigger() {
+  const pathname = usePathname()
+  return <PhoneSearchTrigger isActive={pathname === '/search'} />
+}
+
+function MobileNavLinks({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string | null
+  onNavigate: () => void
+}) {
+  const isSearchActive = pathname === '/search'
+
+  return (
+    <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
+      {NAV_ITEMS.map((item) => {
+        const isActive = isNavItemActive(pathname, item.href)
+
+        return (
           <Link
-            href="/"
-            className="group flex shrink-0 items-center py-1"
-            aria-label="REELWATCH home"
+            key={item.label}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'flex min-h-[44px] items-center rounded-lg border px-3.5 py-2.5 text-xs font-medium tracking-[0.12em] transition-colors',
+              isActive
+                ? 'border-[#2EE59D]/45 bg-[#1E8A63]/20 text-[#2EE59D]'
+                : 'border-transparent text-[#8FA5A6] hover:bg-[#142123]/80 hover:text-[#E6EFEF]'
+            )}
           >
-            <span className="font-display text-2xl font-semibold tracking-[0.16em] text-[#E6EFEF] transition-colors group-hover:text-[#2EE59D] sm:text-[1.75rem] lg:text-[2rem] lg:leading-none">
-              REELWATCH
-            </span>
+            {item.label}
           </Link>
+        )
+      })}
 
-          <span className="hidden h-8 w-px shrink-0 bg-[#223638] md:block" />
+      <Link
+        href="/search"
+        onClick={onNavigate}
+        aria-current={isSearchActive ? 'page' : undefined}
+        className={cn(
+          'flex min-h-[44px] items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium tracking-[0.12em] transition-colors sm:hidden',
+          isSearchActive
+            ? 'border-[#2EE59D]/45 bg-[#1E8A63]/20 text-[#2EE59D]'
+            : 'border-transparent text-[#8FA5A6] hover:bg-[#142123]/80 hover:text-[#E6EFEF]'
+        )}
+      >
+        <MagnifyingGlassIcon className="h-4 w-4 shrink-0" />
+        SEARCH
+      </Link>
+    </nav>
+  )
+}
 
-          <Suspense fallback={<NavLinksList pathname={null} />}>
-            <ActiveNavLinks />
-          </Suspense>
-        </div>
+function ActiveMobileNavLinks({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname()
+  const prevPathnameRef = useRef(pathname)
 
-        {/* Right: Search + Avatar / Sign In */}
-        <div className="flex shrink-0 items-center gap-5">
-          <Suspense
-            fallback={
-              <NavbarSearchInput
-                value=""
-                onChange={() => {}}
-                onSubmit={(e) => e.preventDefault()}
-                disabled
-              />
-            }
-          >
-            <NavbarSearch />
-          </Suspense>
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname
+      onNavigate()
+    }
+  }, [pathname, onNavigate])
 
-          {user ? (
+  return <MobileNavLinks pathname={pathname} onNavigate={onNavigate} />
+}
+
+export function Navbar({ user = null }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [menuOpen])
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)')
+
+    function handleViewportChange(e: MediaQueryListEvent) {
+      if (e.matches) {
+        setMenuOpen(false)
+      }
+    }
+
+    mediaQuery.addEventListener('change', handleViewportChange)
+    return () => mediaQuery.removeEventListener('change', handleViewportChange)
+  }, [])
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 w-full border-b border-[#223638] bg-[#0D1617]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8 lg:px-10">
+          {/* Left: Wordmark + Divider + Nav */}
+          <div className="flex min-w-0 items-center gap-6 lg:gap-8">
             <Link
-              href="/profile"
-              aria-label={`${user.username} — Level ${user.level} ${user.rank}`}
-              title={`${user.username} • ${user.rank}`}
-              className="group relative flex shrink-0 items-center justify-center pb-1.5"
+              href="/"
+              className="group flex shrink-0 items-center py-1"
+              aria-label="REELWATCH home"
             >
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#2EE59D]/60 bg-[#142123] shadow-[0_0_16px_-4px_rgba(46,229,157,0.45)] transition-transform group-hover:scale-105 group-hover:border-[#2EE59D]">
-                {user.avatarUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.username}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <UserIcon className="h-5 w-5 -translate-y-0.5 text-[#E6EFEF]/90" />
-                )}
-              </div>
-              <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#223638] bg-[#0D1617] px-2 py-[2px] text-[9px] font-semibold leading-none tracking-[0.08em] text-[#E6EFEF]">
-                LVL {user.level}
+              <span className="font-display text-xl font-semibold tracking-[0.14em] text-[#E6EFEF] transition-colors group-hover:text-[#2EE59D] sm:text-[1.75rem] sm:tracking-[0.16em] lg:text-[2rem] lg:leading-none">
+                REELWATCH
               </span>
             </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="inline-flex h-9 shrink-0 items-center rounded-lg border border-[#2EE59D]/55 bg-[#1E8A63]/25 px-4 text-[11px] font-semibold tracking-[0.12em] text-[#E6EFEF] uppercase transition-all hover:border-[#2EE59D] hover:bg-[#1E8A63]/45 hover:text-white hover:shadow-[0_0_18px_-5px_rgba(46,229,157,0.45)]"
+
+            <span className="hidden h-8 w-px shrink-0 bg-[#223638] md:block" />
+
+            <Suspense fallback={<NavLinksList pathname={null} />}>
+              <ActiveNavLinks />
+            </Suspense>
+          </div>
+
+          {/* Right: Search + Avatar / Sign In + Mobile Toggle */}
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4 lg:gap-5">
+            <Suspense
+              fallback={
+                <NavbarSearchInput
+                  value=""
+                  onChange={() => {}}
+                  onSubmit={(e) => e.preventDefault()}
+                  disabled
+                />
+              }
             >
-              Sign In
-            </Link>
-          )}
+              <NavbarSearch />
+            </Suspense>
+
+            <Suspense fallback={<PhoneSearchTrigger isActive={false} />}>
+              <ActivePhoneSearchTrigger />
+            </Suspense>
+
+            {user ? (
+              <Link
+                href="/profile"
+                aria-label={`${user.username} — Level ${user.level} ${user.rank}`}
+                title={`${user.username} • ${user.rank}`}
+                className="group relative flex shrink-0 items-center justify-center pb-1.5"
+              >
+                <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#2EE59D]/60 bg-[#142123] shadow-[0_0_16px_-4px_rgba(46,229,157,0.45)] transition-transform group-hover:scale-105 group-hover:border-[#2EE59D]">
+                  {user.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.username}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="h-5 w-5 -translate-y-0.5 text-[#E6EFEF]/90" />
+                  )}
+                </div>
+                <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#223638] bg-[#0D1617] px-2 py-[2px] text-[9px] font-semibold leading-none tracking-[0.08em] text-[#E6EFEF]">
+                  LVL {user.level}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-9 shrink-0 items-center rounded-lg border border-[#2EE59D]/55 bg-[#1E8A63]/25 px-3 text-[11px] font-semibold tracking-[0.12em] text-[#E6EFEF] uppercase transition-all hover:border-[#2EE59D] hover:bg-[#1E8A63]/45 hover:text-white hover:shadow-[0_0_18px_-5px_rgba(46,229,157,0.45)] sm:px-4"
+              >
+                Sign In
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={
+                menuOpen ? 'Close navigation menu' : 'Open navigation menu'
+              }
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#223638] bg-[#142123]/80 text-[#E6EFEF] transition-colors hover:border-[#2EE59D]/60 hover:text-[#2EE59D] md:hidden"
+            >
+              {menuOpen ? (
+                <XMarkIcon className="h-5 w-5" />
+              ) : (
+                <Bars3Icon className="h-5 w-5" />
+              )}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+
+        {menuOpen && (
+          <div
+            id="mobile-nav-menu"
+            className="absolute inset-x-0 top-full border-t border-[#223638] bg-[#0D1617]/95 px-4 py-3 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md sm:px-8 md:hidden"
+          >
+            <Suspense
+              fallback={
+                <MobileNavLinks pathname={null} onNavigate={closeMenu} />
+              }
+            >
+              <ActiveMobileNavLinks onNavigate={closeMenu} />
+            </Suspense>
+          </div>
+        )}
+      </header>
+
+      {menuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={closeMenu}
+          className="fixed inset-0 top-[76px] z-40 bg-black/55 backdrop-blur-[2px] md:hidden"
+        />
+      )}
+    </>
   )
 }
 

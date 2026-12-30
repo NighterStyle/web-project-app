@@ -5,7 +5,7 @@
 
 ## High Priority — Course Requirements
 
-- [ ] **#5 Mobile responsive navigation (`src/components/Navbar.tsx`)**
+- [x] **#5 Mobile responsive navigation (`src/components/Navbar.tsx`)**
   - Currently nav links (`DASHBOARD`, `WATCHLIST`, `LIBRARY`, `DISCOVER`) use `hidden md:flex` and the search input uses `hidden sm:block`.
   - Add a mobile menu (hamburger drawer or compact bottom bar) so phone users (`< md`) can navigate between all main routes and access `/search`.
   - Verify layout on both laptop and phone viewports.
