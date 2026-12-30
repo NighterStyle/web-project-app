@@ -30,7 +30,7 @@
 1. **Top Navbar (`h-16`, sticky, translucent `#0D1617/90` with `backdrop-blur-md` and `1px solid #223638` bottom border):**
    - Left: Film reel icon + `REELWATCH` wordmark (`Cinzel`, uppercase, tracked).
    - Center: Uppercase nav links (`DASHBOARD`, `WATCHLIST`, `LIBRARY`, `DISCOVER`) with `#2EE59D` bottom underline on the active link.
-   - Right: Pill search input (`#142123`, border `#223638`) + circular user avatar with subtle `#2EE59D` glow ring and dynamic `LVL X` pill badge computed from watched movies (or `SIGN IN` link when logged out).
+   - Right: Pill search input (`#142123`, border `#223638`) routing to `/search?q=...` (keeps nav tabs unhighlighted on `/search`) + circular user avatar with subtle `#2EE59D` glow ring and dynamic `LVL X` pill badge computed from watched movies (or `SIGN IN` link when logged out).
 2. **Hero Banner:**
    - Rounded-xl (`12px`) framed card with `1px solid #223638`, dark charcoal-teal scrim on the left fading smoothly over atmospheric noir artwork on the right.
    - Stacked `Cinzel` title (`THE THIRD` / `ECLIPSE`).

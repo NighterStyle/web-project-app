@@ -25,6 +25,7 @@ NU citi sau încărca totul deodată. Încarcă DOAR documentul din [`/docs`](fi
 - **Strategie Testare & E2E**: [`docs/testing.md`](file:///Users/cristian/web-project-app/docs/testing.md)
 - **Standarde Code Review**: [`docs/code_review.md`](file:///Users/cristian/web-project-app/docs/code_review.md)
 - **Memorie de Lucru (Working Memory)**: [`docs/working_memory.md`](file:///Users/cristian/web-project-app/docs/working_memory.md)
+- **Lista de TODO (Cerințe & Backlog)**: [`docs/todo.md`](file:///Users/cristian/web-project-app/docs/todo.md)
 
 ---
 
@@ -48,3 +49,11 @@ Fiecare cerință sau task primit de la utilizator trebuie să treacă prin:
    - După fiecare pas de cod, validează lucrul (`npm run lint` sau verificări de tipuri).
    - Trece modificările prin lista de auto-review din [`docs/code_review.md`](file:///Users/cristian/web-project-app/docs/code_review.md).
    - Nu declara o sarcină finalizată dacă verificările eșuează.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -16,3 +16,4 @@ Această structură modulară asigură că AI-ul încarcă doar fișierele relev
 | **Strategie de Testare (E2E / Lint)** | [`docs/testing.md`](file:///Users/cristian/web-project-app/docs/testing.md) | La adăugarea sau validarea testelor automate |
 | **Standarde Code Review** | [`docs/code_review.md`](file:///Users/cristian/web-project-app/docs/code_review.md) | Înainte de a finaliza o etapă de cod |
 | **Memorie de Lucru (Working Memory)** | [`docs/working_memory.md`](file:///Users/cristian/web-project-app/docs/working_memory.md) | Pe parcursul task-urilor lungi, pentru păstrarea stării |
+| **TODO List (Requirements & Backlog)** | [`docs/todo.md`](file:///Users/cristian/web-project-app/docs/todo.md) | La începerea unei sesiuni noi sau când alegem următorul task (cerințe școală, backlog) |

@@ -1,56 +1,85 @@
 # Architecture & Tech Stack
 
 ## Aplicația
-**Aplicația 6: Listă de filme de văzut (Watchlist & Movie Review App)**
+**Reelwatch** — aplicație Watchlist & Movie Review alimentată de TMDB și Supabase.
 
 ### Funcționalități Principale
-1. **Catalog de filme**: Explorare filme, detalii film (titlu, an, gen, descriere, poster).
-2. **Sistem Watchlist**: Clasificare în două stări principale: „De văzut” (Watchlist) vs. „Văzute” (Watched).
-3. **Sistem de Review & Rating**: Evaluare cu note de la 1 la 5 stele și recenzii text asociate fiecărui utilizator.
-4. **Filtrare & Sortare**: Sortare dinamică după notă (medie sau notă proprie) și după data adăugării.
-5. **Autentificare & Securitate**: Supabase Auth + RLS (Row Level Security) pentru liste și recenzii per utilizator.
+1. **Dashboard (`/`) & Hero Override**: Hero banner dinamic (`featured_override`), carusele cu filme urmărite și recomandări personalizate.
+2. **Discover (`/discover`)**: Recomandări (Taste Engine) și filtrare catalog TMDB după **Genre**, **Year** și **Sort** (fără search bar; `/discover?q=...` face redirect la `/search?q=...`).
+3. **Search (`/search`)**: Rută dedicată pentru căutarea filmelor după titlu (`searchTmdbMovies`), conectată direct la bara de căutare din Navbar (și formular mobil `sm:hidden`).
+4. **Watchlist (`/watchlist`) & Library (`/library`)**: Gestionare status (`watchlist`, `watching`, `watched`), rating propriu (1–10) și sortare client-side.
+5. **Detaliu Film & Recenzii (`/movie/[id]`)**: Detalii TMDB, acțiuni de tracking, buton back contextual (`?from=library|watchlist|discover|search` + `&q=`) și secțiune compactă de recenzii (`movie_reviews`, cu sincronizare opțională în `user_movies.user_rating`).
+6. **Autentificare, Profil & Admin (`/login`, `/profile`, `/admin`)**: Supabase Auth, progresie nivel (`LVL X`), panou admin pentru `featured_override` și listă utilizatori.
 
 ---
 
 ## Tech Stack
-- **Framework**: Next.js 16 (App Router, Turbopack, React 19)
+- **Framework**: Next.js 16.5.3 (App Router, Turbopack, Partial Prerender, React 19)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/turbopack`)
 - **Iconițe**: Heroicons (`@heroicons/react`)
-- **Backend / Database / Storage**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
-  - PostgreSQL cu tabele: `movies`, `watchlist`, `reviews`, `profiles`
-  - Supabase Storage: bucket dedicat pentru postere filme
-  - RLS activat pe toate tabelele
+- **Date Filme**: TMDB API (`src/lib/tmdb.ts`)
+- **Backend / Database**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
+  - Tabele PostgreSQL (`supabase/schema.sql`): `profiles`, `user_movies`, `featured_override`, `movie_reviews`
+  - Funcții RPC: `is_admin()`, `get_movie_reviews(p_tmdb_id)` (`security definer` pentru citirea publică a recenziilor cu `username`/`avatar_url`)
+  - RLS (Row Level Security) activat pe toate tabelele
 - **Language**: TypeScript 5 (Strict Mode)
 - **Linter & Typecheck**: ESLint 9 + `npx tsc --noEmit`
 
 ---
 
-## Design System: Modern Emerald / Sci-Fi Midnight
-- **Fundal principal**: `bg-zinc-950` / `bg-slate-950`
-- **Carduri & containere**: `bg-slate-900/80` cu borduri subtile `border-slate-800` și `backdrop-blur-sm`
-- **Accente & Stări active**: `text-emerald-400`, `bg-emerald-500`, hover states `hover:bg-emerald-600`
-- **Rating**: Stele `text-emerald-400` / `text-amber-400` cu contrast pe fundal întunecat
-- **Tipografie & Stil Componente**: Inspirat din shadcn/ui (componente atomice în `src/components/ui/`, compozabile, accesibile)
+## Design System
+Sursa de adevăr pentru paletă, tipografie (`Cinzel` + `Inter`), borduri și layout este [`docs/design_system.md`](file:///Users/cristian/web-project-app/docs/design_system.md) (**Reelwatch Noir**).
 
 ---
 
-## Organizare Fișiere
+## Organizare Fișiere (`origin/main`)
 ```
 src/
+├── proxy.ts                    # Refresh sesiune Supabase / protecție rute
 ├── app/
-│   ├── layout.tsx              # Root layout (temă midnight, header nav, container)
-│   ├── page.tsx                # Pagina principală / Catalog filme
-│   ├── watchlist/              # Pagina personală Watchlist ("De văzut" / "Văzute")
-│   ├── movie/[id]/             # Pagina de detaliu film & formular adăugare recenzie
-│   └── globals.css             # Tema Tailwind v4
+│   ├── layout.tsx              # Root layout (Reelwatch Noir, Navbar, fonturi)
+│   ├── globals.css             # Tema Tailwind v4
+│   ├── page.tsx                # Dashboard (/)
+│   ├── discover/page.tsx       # Filtrare catalog TMDB & Taste Engine
+│   ├── search/page.tsx         # Căutare dedicată după titlu (/search?q=...)
+│   ├── watchlist/page.tsx      # Filme De văzut / În curs de vizionare
+│   ├── library/page.tsx        # Filme Văzute
+│   ├── movie/[id]/page.tsx     # Detalii film, tracking, cast & recenzii
+│   ├── profile/page.tsx        # Profil utilizator
+│   ├── login/page.tsx          # Autentificare / înregistrare
+│   ├── admin/page.tsx          # Panou administrare
+│   └── actions/
+│       ├── admin.ts            # Acțiuni admin (hero override)
+│       ├── auth.ts             # Acțiuni auth
+│       ├── movies.ts           # Acțiuni tracking & rating pe user_movies
+│       └── reviews.ts          # upsertMovieReview / deleteMovieReview
 ├── components/
-│   ├── ui/                     # Componente atomice (Button, Card, Badge, Input, StarRating)
-│   ├── layout/                 # Navbar, Footer
-│   ├── movies/                 # MovieCard, MovieGrid, MovieFilters
-│   └── reviews/                # ReviewCard, ReviewForm, StarPicker
+│   ├── ui/                     # Badge
+│   ├── auth/                   # AuthForm
+│   ├── admin/                  # HeroManager, UsersTable
+│   ├── Navbar.tsx              # Navigație + search sincronizat cu /search
+│   ├── HeroBanner.tsx          # Hero banner
+│   ├── DiscoverControls.tsx    # Dropdown-uri Genre / Year / Sort + Reset
+│   ├── MovieCard.tsx           # Card poster cu status și ?from= contextual
+│   ├── MovieRow.tsx            # Carusel orizontal
+│   ├── MovieActions.tsx        # Acțiuni tracking/rating pe /movie/[id]
+│   ├── MovieReviews.tsx        # Secțiune compactă recenzii + composer inline
+│   ├── WatchlistGrid.tsx       # Grid /watchlist cu update in-place & fade-out
+│   ├── LibraryGrid.tsx         # Grid /library cu sortare client-side
+│   ├── WatchlistSortMenu.tsx   # Dropdown sortare reutilizabil
+│   ├── StarRating.tsx          # Selector rating
+│   └── TasteEngineReveal.tsx   # Reveal recomandări pe /discover
 ├── lib/
-│   ├── supabase.ts             # Supabase client singleton
-│   └── utils.ts                # Funcții ajutătoare (cn, formatters)
+│   ├── supabase/               # server.ts, client.ts
+│   ├── supabase.ts             # Client helper
+│   ├── tmdb.ts                 # Client TMDB (discover, search, details)
+│   ├── recommendations.ts      # Recomandări & featured hero override
+│   ├── user-movies.ts          # Helperi colecție & aplicare tracking
+│   ├── reviews.ts              # getMovieReviews() (RPC Supabase)
+│   ├── progression.ts          # Calcul nivel utilizator
+│   ├── mock-movies.ts          # Date fallback
+│   └── utils.ts                # cn() și utilitare
 └── types/
-    └── database.ts             # Tipuri TypeScript pentru entitățile bazei de date
+    ├── database.ts             # Tipuri tabele/RPC Supabase (Database)
+    └── movie.ts                # Tipuri filme UI / TMDB
 ```
