@@ -205,14 +205,14 @@ export function MovieReviews({
               </span>
               <StarRating
                 rating={rating}
-                maxRating={10}
+                maxRating={5}
                 editable
                 size="sm"
                 tone="gold"
                 onChange={handleRatingChange}
               />
               <span className="text-xs font-medium text-[#E6EFEF] tabular-nums">
-                {rating !== null ? `${rating} / 10` : 'Optional'}
+                {rating !== null ? `${rating} / 5` : 'Optional'}
               </span>
             </div>
             <span className="text-[11px] text-[#8FA5A6] tabular-nums">
@@ -327,7 +327,7 @@ export function MovieReviews({
                   {review.rating !== null && (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#223638] bg-[#0D1617]/75 px-2 py-0.5 text-xs font-medium text-[#E6EFEF] tabular-nums">
                       <StarIcon className="h-3 w-3 text-[#F5B942]" />
-                      <span>{review.rating}/10</span>
+                      <span>{review.rating}/5</span>
                     </span>
                   )}
                 </div>

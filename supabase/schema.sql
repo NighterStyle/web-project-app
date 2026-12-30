@@ -16,7 +16,7 @@ create table if not exists public.user_movies (
   tmdb_id integer not null,
   status text not null default 'watchlist' check (status in ('watchlist', 'watching', 'watched')),
   liked boolean not null default false,
-  user_rating smallint check (user_rating is null or (user_rating >= 1 and user_rating <= 10)),
+  user_rating smallint check (user_rating is null or (user_rating >= 1 and user_rating <= 5)),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, tmdb_id)
@@ -39,7 +39,7 @@ create table if not exists public.movie_reviews (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   tmdb_id integer not null,
-  rating smallint check (rating is null or (rating >= 1 and rating <= 10)),
+  rating smallint check (rating is null or (rating >= 1 and rating <= 5)),
   body text not null check (char_length(trim(body)) between 1 and 1500),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

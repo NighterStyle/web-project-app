@@ -14,7 +14,7 @@
   - Currently `README.md` is still the default `create-next-app` template.
   - Document: what Reelwatch does, main features, tech stack (Next.js 16.5.3, React 19, Tailwind CSS v4, Supabase, TMDB API), required `.env.local` variables (Supabase URL/anon key + TMDB API key), local setup/run commands (`npm install`, `npm run dev`, `npm run build`, `npm run lint`), and Supabase schema setup (`supabase/schema.sql`).
 
-- [ ] **Rating scale alignment: 1–5 vs 1–10**
+- [x] **Rating scale alignment: 1–5 vs 1–10**
   - Course spec for App #6 asks for a rating from **1 to 5** ("notă de la 1 la 5").
   - Currently `src/components/StarRating.tsx` defaults to `maxRating = 5`, while `user_movies.user_rating`, `movie_reviews.rating`, `src/app/actions/reviews.ts`, `src/app/actions/movies.ts`, and `supabase/schema.sql` validate/store **1–10**.
   - Decide whether to switch user ratings across UI + server actions + DB check constraints to **1–5** (keeping TMDB ratings clearly labeled as `/10`), or confirm keeping **1–10** with the instructor.

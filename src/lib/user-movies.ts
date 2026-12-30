@@ -67,7 +67,7 @@ export async function getUserCollectionMovies(
         status: cardStatus,
         userStatus: row.status,
         liked: row.liked,
-        rating: row.user_rating ?? details.rating,
+        rating: details.rating,
         review: details.overview,
         poster_url: details.posterUrl,
         progress: row.status === 'watched' ? 100 : 0,
@@ -135,7 +135,6 @@ export async function applyUserTrackingToMovies(
       status: mapStatusToCardStatus(tracked.status),
       userStatus: tracked.status,
       liked: tracked.liked,
-      rating: tracked.user_rating ?? movie.rating,
       progress: tracked.status === 'watched' ? 100 : 0,
     }
   })

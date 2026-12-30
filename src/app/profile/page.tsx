@@ -139,7 +139,7 @@ async function ProfileContent() {
         status: mapCardStatus(row.status),
         userStatus: row.status,
         liked: row.liked,
-        rating: row.user_rating ?? details.rating,
+        rating: details.rating,
         review: details.overview,
         poster_url: details.posterUrl,
         progress: row.status === 'watched' ? 100 : 0,
@@ -283,6 +283,9 @@ async function ProfileContent() {
           </div>
           <p className="font-display mt-3 text-3xl font-semibold text-[#E6EFEF] tabular-nums">
             {avgRating}
+            {ratedRows.length > 0 && (
+              <span className="text-base text-[#8FA5A6]"> / 5</span>
+            )}
           </p>
         </div>
       </section>

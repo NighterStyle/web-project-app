@@ -167,6 +167,9 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
                   <StarIcon className="h-3.5 w-3.5 text-[#F5B942]" />
                   <span>{movie.rating.toFixed(1)}</span>
                   <span className="text-[#8FA5A6]">/ 10</span>
+                  <span className="text-[10px] tracking-[0.06em] text-[#8FA5A6] uppercase">
+                    TMDB
+                  </span>
                 </span>
                 {movie.releaseYear && (
                   <span className="inline-flex items-center gap-1.5">

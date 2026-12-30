@@ -110,8 +110,11 @@ export async function setMovieRating(
     return { error: 'Invalid movie ID.' }
   }
 
-  if (rating !== null && (rating < 1 || rating > 10)) {
-    return { error: 'Rating must be between 1 and 10.' }
+  if (
+    rating !== null &&
+    (!Number.isInteger(rating) || rating < 1 || rating > 5)
+  ) {
+    return { error: 'Rating must be between 1 and 5.' }
   }
 
   const { supabase, user } = await getAuthenticatedUser()

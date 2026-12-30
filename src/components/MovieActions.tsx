@@ -203,14 +203,14 @@ export function MovieActions({
           </span>
           <StarRating
             rating={rating}
-            maxRating={10}
+            maxRating={5}
             editable
             size="sm"
             tone="gold"
             onChange={handleRating}
           />
           <span className="text-xs font-semibold text-[#E6EFEF] tabular-nums">
-            {rating ? `${rating} / 10` : 'Unrated'}
+            {rating ? `${rating} / 5` : 'Unrated'}
           </span>
         </div>
 
