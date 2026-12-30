@@ -41,3 +41,6 @@
   - Support uploading a custom profile picture directly instead of pasting an external image URL.
 - [x] Edit profile page (`username`, `avatar_url`).
 - [ ] Add `/auth/callback` route if email confirmation or OAuth is enabled in Supabase.
+- [ ] Optional desktop poster captions on `/search` (compact title + year below posters where similar sequel titles appear side-by-side).
+- [ ] Re-evaluate whether `highlightFirst` on `/` (`TRENDING NOW`) should stay always-on or trigger only on hover/focus.
+- [ ] Add lightweight client-side status filter pills (`All` / `Watching` / `Queued`) next to `WatchlistSortMenu` on `/watchlist`.

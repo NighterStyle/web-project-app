@@ -24,6 +24,7 @@ import {
 } from '@/app/actions/movies'
 import type { UserMovieStatus } from '@/types/database'
 import type { Movie } from '@/types/movie'
+import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils'
 
 export interface MovieCardProps {
@@ -107,7 +108,8 @@ export function MovieCard({
       : typeof movie.progress === 'number'
         ? Math.max(0, Math.min(100, movie.progress))
         : 0
-  const showBottomBar = progressValue > 0
+  const showBottomBar = progressValue > 0 && progressValue < 100
+  const showStatusBadge = isWatched || isWatching
   const hasRating = typeof movie.rating === 'number' && movie.rating > 0
   const backdropClass = NOIR_BACKDROPS[toneIndex % NOIR_BACKDROPS.length]
 
@@ -217,7 +219,7 @@ export function MovieCard({
         isActive
           ? 'border-[#2EE59D] shadow-[0_0_20px_-5px_rgba(46,229,157,0.5)]'
           : actionMode === 'watchlist' && isWatching
-            ? 'border-purple-400/55 shadow-[0_0_18px_-5px_rgba(168,85,247,0.5)] hover:border-purple-400 hover:shadow-[0_0_22px_-4px_rgba(168,85,247,0.65)]'
+            ? 'border-[#F5B942]/45 shadow-[0_0_18px_-5px_rgba(245,185,66,0.3)] hover:border-[#F5B942]/75 hover:shadow-[0_0_22px_-4px_rgba(245,185,66,0.45)]'
             : 'border-[#223638] hover:border-[#2EE59D] hover:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)] focus-visible:border-[#2EE59D] focus-visible:shadow-[0_0_20px_-5px_rgba(46,229,157,0.45)]',
         className
       )}
@@ -252,12 +254,67 @@ export function MovieCard({
         )}
       </div>
 
-      {/* Subtle bottom strip only when bottom bar is visible at rest */}
-      {showBottomBar && (
+      {/* Subtle inset hairline framing */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[4] rounded-lg ring-1 ring-inset ring-[#E6EFEF]/10"
+      />
+
+      {/* Subtle bottom strip only when bottom bar or badge is visible at rest */}
+      {(showBottomBar || showStatusBadge) && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-12 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-14 bg-gradient-to-t from-[#0D1617]/85 via-[#0D1617]/35 to-transparent transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0"
         />
+      )}
+
+      {/* Touch-only resting gradient + compact title/rating caption */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] hidden h-2/3 bg-gradient-to-t from-[#0D1617]/95 via-[#0D1617]/55 to-transparent [@media(hover:none)]:block"
+      />
+      <div
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0 z-[11] hidden flex-col gap-0.5 px-2.5 text-left [@media(hover:none)]:flex',
+          actionMode === 'watchlist'
+            ? 'pb-12'
+            : showBottomBar
+              ? 'pb-8'
+              : 'pb-2.5'
+        )}
+      >
+        <p className="line-clamp-1 text-xs font-semibold leading-tight text-[#E6EFEF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+          {movie.title}
+        </p>
+        {hasRating && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#E6EFEF] tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+            <StarIcon className="h-3 w-3 text-[#F5B942]" />
+            <span>{movie.rating!.toFixed(1)}</span>
+          </span>
+        )}
+      </div>
+
+      {/* Resting semantic status badge (WATCHED / WATCHING) */}
+      {showStatusBadge && (
+        <div
+          className={cn(
+            'pointer-events-none absolute bottom-2.5 left-2.5 z-[12] transition-opacity duration-200 [@media(hover:none)]:top-2 [@media(hover:none)]:bottom-auto [@media(hover:none)]:left-2',
+            actionMode === 'watchlist' &&
+              'group-hover:opacity-0 group-focus-within:opacity-0'
+          )}
+        >
+          <Badge
+            variant={isWatched ? 'emerald' : 'gold'}
+            className={cn(
+              'px-1.5 py-0.5 text-[9px] tracking-[0.1em] backdrop-blur-sm',
+              isWatched
+                ? 'border-[#2EE59D]/45 bg-[#0D1617]/85 text-[#2EE59D]'
+                : 'border-[#F5B942]/45 bg-[#0D1617]/85 text-[#F5B942]'
+            )}
+          >
+            {isWatched ? 'WATCHED' : 'WATCHING'}
+          </Badge>
+        </div>
       )}
 
       {/* Hover / Focus Dark Gradient Overlay */}
@@ -287,8 +344,8 @@ export function MovieCard({
 
       {/* Watchlist Mode: Sleek Dark-Glass Side-by-Side Buttons with Center-Out Ripple */}
       {hasNumericId && actionMode === 'watchlist' && (
-        <div className="absolute inset-x-0 bottom-0 z-30 p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-          <div className="mt-2.5 grid w-full grid-cols-2 gap-1.5">
+        <div className="absolute inset-x-0 bottom-0 z-30 p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 sm:p-2.5 [@media(hover:none)]:opacity-100">
+          <div className="mt-2 grid w-full grid-cols-2 gap-1 sm:mt-2.5 sm:gap-1.5">
             <button
               type="button"
               disabled={isPending}
@@ -297,26 +354,26 @@ export function MovieCard({
               title={isWatching ? 'Stop watching' : 'Mark as watching'}
               onClick={(e) => handleQuickSetStatus(e, 'watching')}
               className={cn(
-                'group/btn relative overflow-hidden rounded-md border bg-[#0D1617]/80 px-2 py-1.5 text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-purple-400/60 disabled:opacity-60',
+                'group/btn relative overflow-hidden rounded-md border bg-[#0D1617]/80 px-1 py-1.5 text-[9px] font-semibold tracking-[0.03em] uppercase whitespace-nowrap backdrop-blur-md transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5B942]/60 disabled:opacity-60 sm:px-1.5 sm:tracking-[0.05em]',
                 isWatching
-                  ? 'border-purple-400/50 text-purple-100'
-                  : 'border-white/15 text-zinc-200 hover:border-purple-400/45 hover:text-white'
+                  ? 'border-[#F5B942]/50 text-[#F5B942]'
+                  : 'border-[#223638] text-[#E6EFEF] hover:border-[#F5B942]/45 hover:text-white'
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'pointer-events-none absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.45)_0%,rgba(126,34,206,0.2)_55%,transparent_78%)] blur-md transition-all duration-500 ease-out',
+                  'pointer-events-none absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(245,185,66,0.38)_0%,rgba(245,185,66,0.14)_55%,transparent_78%)] blur-md transition-all duration-500 ease-out',
                   isWatching
                     ? 'scale-[2.4] opacity-100'
                     : 'scale-0 opacity-0 group-hover/btn:scale-[2.4] group-hover/btn:opacity-100'
                 )}
               />
-              <span className="relative z-10 flex items-center justify-center gap-1.5">
+              <span className="relative z-10 flex items-center justify-center gap-1">
                 {isWatching ? (
-                  <EyeSolid className="h-3 w-3 shrink-0 text-purple-300" />
+                  <EyeSolid className="hidden h-3 w-3 shrink-0 text-[#F5B942] sm:block" />
                 ) : (
-                  <EyeOutline className="h-3 w-3 shrink-0" />
+                  <EyeOutline className="hidden h-3 w-3 shrink-0 sm:block" />
                 )}
                 <span>Watching</span>
               </span>
@@ -330,10 +387,10 @@ export function MovieCard({
               title={isWatched ? 'Watched' : 'Mark as watched'}
               onClick={(e) => handleQuickSetStatus(e, 'watched')}
               className={cn(
-                'group/btn relative overflow-hidden rounded-md border bg-[#0D1617]/80 px-2 py-1.5 text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/60 disabled:opacity-60',
+                'group/btn relative overflow-hidden rounded-md border bg-[#0D1617]/80 px-1 py-1.5 text-[9px] font-semibold tracking-[0.03em] uppercase whitespace-nowrap backdrop-blur-md transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/60 disabled:opacity-60 sm:px-1.5 sm:tracking-[0.05em]',
                 isWatched
                   ? 'border-[#2EE59D]/55 text-[#E6EFEF]'
-                  : 'border-white/15 text-zinc-200 hover:border-[#2EE59D]/50 hover:text-white'
+                  : 'border-[#223638] text-[#E6EFEF] hover:border-[#2EE59D]/50 hover:text-white'
               )}
             >
               <span
@@ -345,11 +402,11 @@ export function MovieCard({
                     : 'scale-0 opacity-0 group-hover/btn:scale-[2.4] group-hover/btn:opacity-100'
                 )}
               />
-              <span className="relative z-10 flex items-center justify-center gap-1.5">
+              <span className="relative z-10 flex items-center justify-center gap-1">
                 {isWatched ? (
-                  <CheckCircleSolid className="h-3 w-3 shrink-0 text-[#2EE59D]" />
+                  <CheckCircleSolid className="hidden h-3 w-3 shrink-0 text-[#2EE59D] sm:block" />
                 ) : (
-                  <CheckCircleOutline className="h-3 w-3 shrink-0" />
+                  <CheckCircleOutline className="hidden h-3 w-3 shrink-0 sm:block" />
                 )}
                 <span>Watched</span>
               </span>
@@ -360,7 +417,7 @@ export function MovieCard({
 
       {/* Contextual Quick Actions (Browse mode) */}
       {hasNumericId && actionMode === 'browse' && (
-        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
           <button
             type="button"
             disabled={isPending}
@@ -419,10 +476,7 @@ export function MovieCard({
         >
           <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#223638]/90">
             <div
-              className={cn(
-                'h-full rounded-full transition-all duration-300',
-                isActive ? 'bg-[#2EE59D]' : 'bg-[#F5B942]'
-              )}
+              className="h-full rounded-full bg-[#2EE59D] transition-all duration-300"
               style={{ width: `${progressValue}%` }}
             />
           </div>

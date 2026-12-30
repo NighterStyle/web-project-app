@@ -30,7 +30,7 @@ export function HeroBanner({
   return (
     <section
       className={cn(
-        'relative mx-auto w-full max-w-[1120px] overflow-hidden rounded-xl border border-[#223638] bg-[#142123] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]',
+        'relative w-full overflow-hidden rounded-xl border border-[#223638] bg-[#142123] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]',
         className
       )}
     >
@@ -137,17 +137,17 @@ export function HeroBanner({
         )}
 
         {/* Left dark scrim to guarantee crisp text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0D1617] via-[#0D1617]/82 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0D1617] via-[#0D1617]/85 to-[#0D1617]/45 sm:via-[#0D1617]/82 sm:to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0D1617]/70 to-transparent" />
       </div>
 
       {/* Foreground Content */}
-      <div className="relative z-10 flex min-h-[310px] flex-col justify-center px-7 py-10 sm:min-h-[350px] sm:px-12 lg:px-16">
-        <h1 className="font-display max-w-md text-[#E6EFEF] drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
-          <span className="block text-2xl font-medium tracking-[0.06em] sm:text-3xl lg:text-[2.15rem]">
+      <div className="relative z-10 flex min-h-[250px] flex-col justify-center px-6 py-8 sm:min-h-[295px] sm:px-12 sm:py-10 lg:px-14">
+        <h1 className="font-display max-w-md sm:max-w-lg text-[#E6EFEF] drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+          <span className="block text-lg font-medium tracking-[0.08em] text-[#C9D6D7] sm:text-2xl lg:text-[1.75rem]">
             {titleLine1}
           </span>
-          <span className="mt-1 block text-4xl font-semibold tracking-[0.04em] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]">
+          <span className="mt-1 line-clamp-2 text-3xl font-semibold leading-[1.06] tracking-[0.04em] sm:text-4xl lg:text-[3rem]">
             {titleLine2}
           </span>
         </h1>
@@ -164,7 +164,7 @@ export function HeroBanner({
           </span>
         </div>
 
-        <div className="mt-7">
+        <div className="mt-6">
           <Link
             href={ctaHref}
             className="inline-flex items-center justify-center rounded-lg border border-[#2EE59D]/60 bg-[#1E8A63]/35 px-6 py-2.5 text-xs font-semibold tracking-[0.14em] text-[#E6EFEF] uppercase backdrop-blur-sm transition-all duration-300 hover:border-[#2EE59D] hover:bg-[#1E8A63]/60 hover:text-white hover:shadow-[0_0_20px_-5px_rgba(46,229,157,0.55)] active:scale-[0.98]"

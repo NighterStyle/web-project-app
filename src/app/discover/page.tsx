@@ -120,7 +120,7 @@ async function UnfilteredDiscoverSections() {
               No catalog films available right now.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {catalogMovies.map((movie, idx) => (
                 <MovieCard key={movie.id} movie={movie} toneIndex={idx} />
               ))}
@@ -163,7 +163,7 @@ async function FilteredCatalogGrid({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {movies.map((movie, idx) => (
             <MovieCard key={movie.id} movie={movie} toneIndex={idx} />
           ))}

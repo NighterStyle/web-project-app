@@ -34,7 +34,6 @@ export function MovieRow({
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 4)
 
     const containerRect = container.getBoundingClientRect()
-    const fadeZone = 96
 
     cardRefs.current.forEach((card) => {
       if (!card) return
@@ -47,22 +46,15 @@ export function MovieRow({
       const visibleWidth = Math.max(0, visibleRight - visibleLeft)
       const visibilityRatio = Math.min(1, visibleWidth / cardWidth)
 
-      // Smooth focus ramp based on distance from the clipped edges
-      const leftDist = Math.max(0, rect.left - containerRect.left)
-      const rightDist = Math.max(0, containerRect.right - rect.right)
-      const edgeProximity =
-        visibilityRatio < 0.99
-          ? visibilityRatio
-          : Math.min(1, Math.min(leftDist, rightDist) / fadeZone + 0.65)
-
-      const focus = Math.max(0, Math.min(1, edgeProximity))
-      const opacity = 0.42 + focus * 0.58
-      const scale = 0.955 + focus * 0.045
-      const blurPx = (1 - focus) * 2.2
+      const focus =
+        visibilityRatio < 0.92
+          ? Math.max(0, Math.min(1, visibilityRatio / 0.92))
+          : 1
+      const opacity = 0.52 + focus * 0.48
+      const scale = 0.965 + focus * 0.035
 
       card.style.opacity = opacity.toFixed(3)
       card.style.transform = `scale(${scale.toFixed(4)})`
-      card.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none'
     })
   }, [])
 
@@ -146,12 +138,12 @@ export function MovieRow({
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-y-0 left-0 z-20 w-24 transition-opacity duration-300 sm:w-32',
+            'pointer-events-none absolute inset-y-0 left-0 z-20 w-8 transition-opacity duration-300 sm:w-20 lg:w-28',
             canScrollLeft ? 'opacity-100' : 'opacity-0'
           )}
         >
           <div
-            className="absolute inset-0 backdrop-blur-[5px]"
+            className="absolute inset-0 backdrop-blur-[3px]"
             style={{
               maskImage: 'linear-gradient(to right, black 0%, black 22%, transparent 100%)',
               WebkitMaskImage:
@@ -166,12 +158,12 @@ export function MovieRow({
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-y-0 right-0 z-20 w-24 transition-opacity duration-300 sm:w-32',
+            'pointer-events-none absolute inset-y-0 right-0 z-20 w-8 transition-opacity duration-300 sm:w-20 lg:w-28',
             canScrollRight ? 'opacity-100' : 'opacity-0'
           )}
         >
           <div
-            className="absolute inset-0 backdrop-blur-[5px]"
+            className="absolute inset-0 backdrop-blur-[3px]"
             style={{
               maskImage: 'linear-gradient(to left, black 0%, black 22%, transparent 100%)',
               WebkitMaskImage:
@@ -194,7 +186,7 @@ export function MovieRow({
               ref={(el) => {
                 cardRefs.current[index] = el
               }}
-              className="w-[148px] shrink-0 origin-center transition-[opacity,transform,filter] duration-150 ease-out will-change-[transform,opacity,filter] sm:w-[162px] lg:w-[168px]"
+              className="w-[148px] shrink-0 origin-center transition-[opacity,transform] duration-150 ease-out will-change-[transform,opacity] sm:w-[162px] lg:w-[168px]"
             >
               <MovieCard
                 movie={movie}
