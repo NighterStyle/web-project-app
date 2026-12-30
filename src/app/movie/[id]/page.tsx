@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/Badge'
 
 interface MoviePageProps {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ from?: string }>
+  searchParams: Promise<{ from?: string; q?: string }>
 }
 
 const BACK_LINKS: Record<string, { href: string; label: string }> = {
@@ -57,9 +57,18 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
   }
 
   const from = typeof query.from === 'string' ? query.from : ''
-  const backLink = Object.prototype.hasOwnProperty.call(BACK_LINKS, from)
-    ? BACK_LINKS[from]
-    : DEFAULT_BACK_LINK
+  const searchQuery = typeof query.q === 'string' ? query.q.trim() : ''
+  const backLink =
+    from === 'search'
+      ? {
+          href: searchQuery
+            ? `/search?q=${encodeURIComponent(searchQuery)}`
+            : '/search',
+          label: 'BACK TO SEARCH',
+        }
+      : Object.prototype.hasOwnProperty.call(BACK_LINKS, from)
+        ? BACK_LINKS[from]
+        : DEFAULT_BACK_LINK
 
   const supabase = await createClient()
   const {

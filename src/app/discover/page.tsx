@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { redirect } from 'next/navigation'
 import { FilmIcon, SparklesIcon } from '@heroicons/react/24/outline'
 import { DiscoverControls } from '@/components/DiscoverControls'
 import { MovieCard } from '@/components/MovieCard'
@@ -11,7 +12,6 @@ import { getPersonalizedRecommendations } from '@/lib/recommendations'
 import {
   TMDB_GENRES,
   discoverTmdbMovies,
-  searchTmdbMovies,
   type DiscoverParams,
 } from '@/lib/tmdb'
 import { applyUserTrackingToMovies } from '@/lib/user-movies'
@@ -133,37 +133,25 @@ async function UnfilteredDiscoverSections() {
 }
 
 async function FilteredCatalogGrid({
-  q,
   genre,
   year,
   sort,
 }: {
-  q: string
   genre: string
   year: string
   sort: NonNullable<DiscoverParams['sortBy']>
 }) {
-  const rawMovies = q
-    ? await searchTmdbMovies(q)
-    : await discoverTmdbMovies({
-        genreId: genre || undefined,
-        year: year || undefined,
-        sortBy: sort,
-        limit: 20,
-      })
+  const rawMovies = await discoverTmdbMovies({
+    genreId: genre || undefined,
+    year: year || undefined,
+    sortBy: sort,
+    limit: 20,
+  })
 
   const movies = await applyUserTrackingToMovies(rawMovies)
 
   return (
     <div className="space-y-4">
-      {q && (
-        <p className="text-xs text-[#8FA5A6]">
-          Showing results for{' '}
-          <span className="font-medium text-[#2EE59D]">&ldquo;{q}&rdquo;</span>{' '}
-          ({movies.length})
-        </p>
-      )}
-
       {movies.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-[#223638] bg-[#142123]/60 px-6 py-20 text-center">
           <FilmIcon className="h-10 w-10 text-[#2EE59D]/50" />
@@ -171,7 +159,7 @@ async function FilteredCatalogGrid({
             No Films Found
           </h2>
           <p className="mt-2 max-w-sm text-xs text-[#8FA5A6]">
-            Try adjusting your search query or clearing the genre and year filters.
+            Try adjusting the sort order or clearing the genre and year filters.
           </p>
         </div>
       ) : (
@@ -188,19 +176,20 @@ async function FilteredCatalogGrid({
 async function DiscoverContent({ searchParams }: DiscoverPageProps) {
   const params = await searchParams
   const q = typeof params.q === 'string' ? params.q.trim() : ''
+  if (q) {
+    redirect(`/search?q=${encodeURIComponent(q)}`)
+  }
+
   const genre = typeof params.genre === 'string' ? params.genre : ''
   const year = typeof params.year === 'string' ? params.year : ''
   const sort = parseSort(params.sort)
 
-  const hasActiveFilters = Boolean(
-    q || genre || year || sort !== 'popularity.desc'
-  )
+  const hasActiveFilters = Boolean(genre || year || sort !== 'popularity.desc')
 
   return (
     <div className="space-y-8">
       <DiscoverControls
         genres={TMDB_GENRES}
-        initialQuery={q}
         initialGenre={genre}
         initialYear={year}
         initialSort={sort}
@@ -208,7 +197,7 @@ async function DiscoverContent({ searchParams }: DiscoverPageProps) {
 
       {hasActiveFilters ? (
         <Suspense fallback={<GridSkeleton />}>
-          <FilteredCatalogGrid q={q} genre={genre} year={year} sort={sort} />
+          <FilteredCatalogGrid genre={genre} year={year} sort={sort} />
         </Suspense>
       ) : (
         <Suspense fallback={<TasteEngineLoader />}>
