@@ -5,14 +5,12 @@ import { useRouter } from 'next/navigation'
 import {
   CheckIcon,
   ChevronDownIcon,
-  MagnifyingGlassIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
 
 export interface DiscoverControlsProps {
   genres: { id: number; name: string }[]
-  initialQuery: string
   initialGenre: string
   initialYear: string
   initialSort: string
@@ -152,13 +150,11 @@ const SORT_OPTIONS: SelectOption[] = [
 
 export function DiscoverControls({
   genres,
-  initialQuery,
   initialGenre,
   initialYear,
   initialSort,
 }: DiscoverControlsProps) {
   const router = useRouter()
-  const [query, setQuery] = useState(initialQuery)
   const [genre, setGenre] = useState(initialGenre)
   const [year, setYear] = useState(initialYear)
   const [sort, setSort] = useState(initialSort)
@@ -169,18 +165,15 @@ export function DiscoverControls({
   ]
 
   function navigateWithParams(next: {
-    q?: string
     genre?: string
     year?: string
     sort?: string
   }) {
     const params = new URLSearchParams()
-    const qVal = (next.q ?? query).trim()
     const gVal = next.genre ?? genre
     const yVal = next.year ?? year
     const sVal = next.sort ?? sort
 
-    if (qVal) params.set('q', qVal)
     if (gVal) params.set('genre', gVal)
     if (yVal) params.set('year', yVal)
     if (sVal && sVal !== 'popularity.desc') params.set('sort', sVal)
@@ -189,39 +182,17 @@ export function DiscoverControls({
     router.push(qs ? `/discover?${qs}` : '/discover')
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    navigateWithParams({ q: query })
-  }
-
   function handleReset() {
-    setQuery('')
     setGenre('')
     setYear('')
     setSort('popularity.desc')
     router.push('/discover')
   }
 
-  const hasFilters = Boolean(
-    query.trim() || genre || year || sort !== 'popularity.desc'
-  )
+  const hasFilters = Boolean(genre || year || sort !== 'popularity.desc')
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="relative z-30 flex flex-wrap items-center gap-3 rounded-xl border border-[#223638] bg-[#142123]/80 p-3.5 backdrop-blur-sm"
-    >
-      <div className="relative min-w-[200px] flex-1">
-        <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8FA5A6]" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search any film title..."
-          className="h-9 w-full rounded-lg border border-[#223638] bg-[#0D1617] pr-3.5 pl-10 text-xs text-[#E6EFEF] placeholder:text-[#8FA5A6]/70 transition-colors focus:border-[#2EE59D] focus:outline-none"
-        />
-      </div>
-
+    <div className="relative z-30 flex flex-wrap items-center gap-3 rounded-xl border border-[#223638] bg-[#142123]/80 p-3.5 backdrop-blur-sm">
       <FilterSelect
         value={genre}
         options={genreOptions}
@@ -230,7 +201,7 @@ export function DiscoverControls({
         className="w-[140px]"
         onChange={(val) => {
           setGenre(val)
-          navigateWithParams({ q: '', genre: val })
+          navigateWithParams({ genre: val })
         }}
       />
 
@@ -242,7 +213,7 @@ export function DiscoverControls({
         className="w-[120px]"
         onChange={(val) => {
           setYear(val)
-          navigateWithParams({ q: '', year: val })
+          navigateWithParams({ year: val })
         }}
       />
 
@@ -254,41 +225,30 @@ export function DiscoverControls({
         className="w-[152px]"
         onChange={(val) => {
           setSort(val)
-          navigateWithParams({ q: '', sort: val })
+          navigateWithParams({ sort: val })
         }}
       />
 
-      <div className="flex shrink-0 items-center">
+      <div
+        aria-hidden={!hasFilters}
+        className={cn(
+          'overflow-hidden transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          hasFilters
+            ? 'max-w-[128px] translate-x-0 opacity-100'
+            : 'pointer-events-none max-w-0 -translate-x-2 opacity-0'
+        )}
+      >
         <button
-          type="submit"
-          className="h-9 min-w-[92px] shrink-0 rounded-lg border border-[#2EE59D]/60 bg-[#1E8A63]/35 px-4 text-xs font-semibold tracking-[0.1em] text-[#E6EFEF] uppercase transition-all duration-300 hover:border-[#2EE59D] hover:bg-[#1E8A63]/60 hover:text-white"
+          type="button"
+          tabIndex={hasFilters ? 0 : -1}
+          onClick={handleReset}
+          className="inline-flex h-9 min-w-[96px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#223638] bg-[#0D1617]/75 px-4 text-xs font-semibold tracking-[0.1em] text-[#8FA5A6] uppercase whitespace-nowrap transition-colors duration-300 hover:border-[#2EE59D]/50 hover:text-[#E6EFEF]"
         >
-          Apply
+          <XMarkIcon className="h-3.5 w-3.5 shrink-0" />
+          <span>Reset</span>
         </button>
-
-        <div
-          aria-hidden={!hasFilters}
-          className={cn(
-            'overflow-hidden transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-            hasFilters
-              ? 'max-w-[128px] translate-x-0 opacity-100'
-              : 'pointer-events-none max-w-0 -translate-x-2 opacity-0'
-          )}
-        >
-          <div className="pl-3">
-            <button
-              type="button"
-              tabIndex={hasFilters ? 0 : -1}
-              onClick={handleReset}
-              className="inline-flex h-9 min-w-[96px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#223638] bg-[#0D1617]/75 px-4 text-xs font-semibold tracking-[0.1em] text-[#8FA5A6] uppercase whitespace-nowrap transition-colors duration-300 hover:border-[#2EE59D]/50 hover:text-[#E6EFEF]"
-            >
-              <XMarkIcon className="h-3.5 w-3.5 shrink-0" />
-              <span>Reset</span>
-            </button>
-          </div>
-        </div>
       </div>
-    </form>
+    </div>
   )
 }
 

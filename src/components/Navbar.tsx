@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { UserIcon } from '@heroicons/react/24/solid'
 import type { NoirRank } from '@/lib/progression'
@@ -63,29 +63,70 @@ function ActiveNavLinks() {
   return <NavLinksList pathname={pathname} />
 }
 
-export function Navbar({ user = null }: NavbarProps) {
+function NavbarSearchInput({
+  value,
+  onChange,
+  onSubmit,
+  disabled = false,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
+  disabled?: boolean
+}) {
+  return (
+    <form onSubmit={onSubmit} className="relative hidden sm:block">
+      <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8FA5A6]" />
+      <input
+        type="search"
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Search"
+        aria-label="Search films"
+        className="h-9 w-40 rounded-full border border-[#223638] bg-[#142123]/80 pr-4 pl-9 text-xs text-[#E6EFEF] placeholder:text-[#8FA5A6]/80 transition-colors focus:border-[#2EE59D]/60 focus:outline-none lg:w-56"
+      />
+    </form>
+  )
+}
+
+function NavbarSearch() {
   const router = useRouter()
-  const [query, setQuery] = useState('')
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const isSearchPage = pathname === '/search'
+  const rawUrlQuery = isSearchPage ? (searchParams.get('q') ?? '') : ''
+  const urlQuery = rawUrlQuery.trim()
+  const routeKey = `${pathname}\0${rawUrlQuery}`
+
+  const [query, setQuery] = useState(rawUrlQuery)
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const isFirstRender = useRef(true)
+
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey)
+    setQuery(rawUrlQuery)
+  }
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-
     if (debounceRef.current) {
       clearTimeout(debounceRef.current)
     }
 
     const trimmed = query.trim()
-    if (!trimmed) {
+
+    if (isSearchPage) {
+      if (trimmed === urlQuery) {
+        return
+      }
+    } else if (!trimmed) {
       return
     }
 
     debounceRef.current = setTimeout(() => {
-      router.push(`/discover?q=${encodeURIComponent(trimmed)}`)
+      router.push(
+        trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search'
+      )
     }, 300)
 
     return () => {
@@ -93,7 +134,7 @@ export function Navbar({ user = null }: NavbarProps) {
         clearTimeout(debounceRef.current)
       }
     }
-  }, [query, router])
+  }, [query, isSearchPage, urlQuery, router])
 
   function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -101,9 +142,21 @@ export function Navbar({ user = null }: NavbarProps) {
       clearTimeout(debounceRef.current)
     }
     const trimmed = query.trim()
-    router.push(trimmed ? `/discover?q=${encodeURIComponent(trimmed)}` : '/discover')
+    router.push(
+      trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search'
+    )
   }
 
+  return (
+    <NavbarSearchInput
+      value={query}
+      onChange={setQuery}
+      onSubmit={handleSearchSubmit}
+    />
+  )
+}
+
+export function Navbar({ user = null }: NavbarProps) {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#223638] bg-[#0D1617]/90 backdrop-blur-md">
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
@@ -128,17 +181,18 @@ export function Navbar({ user = null }: NavbarProps) {
 
         {/* Right: Search + Avatar / Sign In */}
         <div className="flex shrink-0 items-center gap-5">
-          <form onSubmit={handleSearchSubmit} className="relative hidden sm:block">
-            <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8FA5A6]" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search films"
-              className="h-9 w-40 rounded-full border border-[#223638] bg-[#142123]/80 pr-4 pl-9 text-xs text-[#E6EFEF] placeholder:text-[#8FA5A6]/80 transition-colors focus:border-[#2EE59D]/60 focus:outline-none lg:w-56"
-            />
-          </form>
+          <Suspense
+            fallback={
+              <NavbarSearchInput
+                value=""
+                onChange={() => {}}
+                onSubmit={(e) => e.preventDefault()}
+                disabled
+              />
+            }
+          >
+            <NavbarSearch />
+          </Suspense>
 
           {user ? (
             <Link

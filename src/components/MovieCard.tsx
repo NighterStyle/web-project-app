@@ -32,6 +32,7 @@ export interface MovieCardProps {
   isActive?: boolean
   isExiting?: boolean
   toneIndex?: number
+  searchQuery?: string
   className?: string
   onStatusChange?: (
     movieId: string,
@@ -51,6 +52,7 @@ const ORIGIN_BY_PATH: Record<string, string> = {
   '/library': 'library',
   '/watchlist': 'watchlist',
   '/discover': 'discover',
+  '/search': 'search',
 }
 
 function getInitialUserStatus(movie: Movie): UserMovieStatus | null {
@@ -66,6 +68,7 @@ export function MovieCard({
   isActive = false,
   isExiting = false,
   toneIndex = 0,
+  searchQuery,
   className,
   onStatusChange,
 }: MovieCardProps) {
@@ -74,9 +77,12 @@ export function MovieCard({
   const fromParam = Object.prototype.hasOwnProperty.call(ORIGIN_BY_PATH, pathname)
     ? ORIGIN_BY_PATH[pathname]
     : undefined
-  const movieHref = fromParam
-    ? `/movie/${movie.id}?from=${fromParam}`
-    : `/movie/${movie.id}`
+  const trimmedSearchQuery = searchQuery?.trim() ?? ''
+  const movieHref = !fromParam
+    ? `/movie/${movie.id}`
+    : fromParam === 'search' && trimmedSearchQuery
+      ? `/movie/${movie.id}?from=search&q=${encodeURIComponent(trimmedSearchQuery)}`
+      : `/movie/${movie.id}?from=${fromParam}`
   const [isPending, startTransition] = useTransition()
   const [localStatus, setLocalStatus] = useState<
     UserMovieStatus | null | undefined
