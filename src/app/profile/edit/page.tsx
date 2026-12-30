@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { EditProfileForm } from '@/components/EditProfileForm'
 import { createClient } from '@/lib/supabase/server'
@@ -15,6 +16,7 @@ function EditProfileSkeleton() {
 }
 
 async function EditProfileContent() {
+  await connection()
   const supabase = await createClient()
   const {
     data: { user },

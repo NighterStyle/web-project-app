@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import {
   ArrowLeftIcon,
   ClockIcon,
@@ -52,6 +53,7 @@ function MovieDetailSkeleton() {
 }
 
 async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
+  await connection()
   const [{ id }, query] = await Promise.all([params, searchParams])
   const movie = await getMovieDetails(id)
 

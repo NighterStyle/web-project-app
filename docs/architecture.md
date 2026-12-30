@@ -7,9 +7,9 @@
 1. **Dashboard (`/`) & Hero Override**: Hero banner dinamic (`featured_override`), carusele cu filme urmărite și recomandări personalizate.
 2. **Discover (`/discover`)**: Recomandări (Taste Engine) și filtrare catalog TMDB după **Genre**, **Year** și **Sort** (fără search bar; `/discover?q=...` face redirect la `/search?q=...`).
 3. **Search (`/search`)**: Rută dedicată pentru căutarea filmelor după titlu (`searchTmdbMovies`), conectată direct la bara de căutare din Navbar (și formular mobil `sm:hidden`).
-4. **Watchlist (`/watchlist`) & Library (`/library`)**: Gestionare status (`watchlist`, `watching`, `watched`), rating propriu (1–10) și sortare client-side.
-5. **Detaliu Film & Recenzii (`/movie/[id]`)**: Detalii TMDB, acțiuni de tracking, buton back contextual (`?from=library|watchlist|discover|search` + `&q=`) și secțiune compactă de recenzii (`movie_reviews`, cu sincronizare opțională în `user_movies.user_rating`).
-6. **Autentificare, Profil & Admin (`/login`, `/profile`, `/admin`)**: Supabase Auth, progresie nivel (`LVL X`), panou admin pentru `featured_override` și listă utilizatori.
+4. **Watchlist (`/watchlist`) & Library (`/library`)**: Gestionare status (`watchlist`, `watching`, `watched`), rating propriu (1–5; TMDB rămâne 1–10) și sortare client-side.
+5. **Detaliu Film & Recenzii (`/movie/[id]`)**: Detalii TMDB, acțiuni de tracking, buton back contextual (`?from=library|watchlist|discover|search` + `&q=`) și secțiune compactă de recenzii (`movie_reviews`, cu sincronizare opțională în `user_movies.user_rating` pe scala 1–5).
+6. **Autentificare, Profil & Admin (`/login`, `/profile`, `/profile/edit`, `/admin`)**: Supabase Auth, progresie nivel (`LVL X`), editare profil (username + upload avatar), panou admin pentru `featured_override` și listă utilizatori.
 
 ---
 
@@ -45,21 +45,25 @@ src/
 │   ├── watchlist/page.tsx      # Filme De văzut / În curs de vizionare
 │   ├── library/page.tsx        # Filme Văzute
 │   ├── movie/[id]/page.tsx     # Detalii film, tracking, cast & recenzii
-│   ├── profile/page.tsx        # Profil utilizator
+│   ├── profile/
+│   │   ├── page.tsx            # Profil utilizator
+│   │   └── edit/page.tsx       # Editare username & upload avatar
 │   ├── login/page.tsx          # Autentificare / înregistrare
 │   ├── admin/page.tsx          # Panou administrare
 │   └── actions/
 │       ├── admin.ts            # Acțiuni admin (hero override)
 │       ├── auth.ts             # Acțiuni auth
-│       ├── movies.ts           # Acțiuni tracking & rating pe user_movies
+│       ├── movies.ts           # Acțiuni tracking & rating (1–5) pe user_movies
+│       ├── profile.ts          # Acțiuni update profil & avatar
 │       └── reviews.ts          # upsertMovieReview / deleteMovieReview
 ├── components/
 │   ├── ui/                     # Badge
 │   ├── auth/                   # AuthForm
 │   ├── admin/                  # HeroManager, UsersTable
-│   ├── Navbar.tsx              # Navigație + search sincronizat cu /search
+│   ├── Navbar.tsx              # Navigație responsive (meniu mobil/tabletă) + search sincronizat cu /search
 │   ├── HeroBanner.tsx          # Hero banner
 │   ├── DiscoverControls.tsx    # Dropdown-uri Genre / Year / Sort + Reset
+│   ├── EditProfileForm.tsx     # Formular editare profil & upload avatar
 │   ├── MovieCard.tsx           # Card poster cu status și ?from= contextual
 │   ├── MovieRow.tsx            # Carusel orizontal
 │   ├── MovieActions.tsx        # Acțiuni tracking/rating pe /movie/[id]

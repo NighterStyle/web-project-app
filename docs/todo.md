@@ -16,8 +16,7 @@
 
 - [x] **Rating scale alignment: 1–5 vs 1–10**
   - Course spec for App #6 asks for a rating from **1 to 5** ("notă de la 1 la 5").
-  - Currently `src/components/StarRating.tsx` defaults to `maxRating = 5`, while `user_movies.user_rating`, `movie_reviews.rating`, `src/app/actions/reviews.ts`, `src/app/actions/movies.ts`, and `supabase/schema.sql` validate/store **1–10**.
-  - Decide whether to switch user ratings across UI + server actions + DB check constraints to **1–5** (keeping TMDB ratings clearly labeled as `/10`), or confirm keeping **1–10** with the instructor.
+  - Aligned in PR #5 (`05705f6`): user ratings across UI, server actions, and `supabase/schema.sql` use **1–5**, while TMDB scores remain clearly labeled as `/ 10`.
 
 ## Operational & Submission Checklist
 
