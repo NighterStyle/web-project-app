@@ -28,6 +28,21 @@ export type FeaturedOverride = {
   updated_at: string
 }
 
+export type MovieReview = {
+  id: string
+  user_id: string
+  tmdb_id: number
+  rating: number | null
+  body: string
+  created_at: string
+  updated_at: string
+}
+
+export type MovieReviewWithAuthor = MovieReview & {
+  username: string | null
+  avatar_url: string | null
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -99,6 +114,32 @@ export type Database = {
           },
         ]
       }
+      movie_reviews: {
+        Row: MovieReview
+        Insert: {
+          id?: string
+          user_id: string
+          tmdb_id: number
+          rating?: number | null
+          body: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          rating?: number | null
+          body?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'movie_reviews_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: Record<string, never>
     Functions: {
@@ -109,6 +150,12 @@ export type Database = {
       current_user_role: {
         Args: Record<string, never>
         Returns: ProfileRole | null
+      }
+      get_movie_reviews: {
+        Args: {
+          p_tmdb_id: number
+        }
+        Returns: MovieReviewWithAuthor[]
       }
     }
     Enums: Record<string, never>
