@@ -83,11 +83,11 @@ async function mapInBatches<T, R>(
 
 function computeTasteWeight(row: UserMovieSignalRow): number {
   if (typeof row.user_rating === 'number') {
-    if (row.user_rating >= 9) return row.liked ? 3.5 : 3
-    if (row.user_rating >= 7) return row.liked ? 2.5 : 2
-    if (row.user_rating === 5 || row.user_rating === 6) return 0.5
-    if (row.user_rating === 3 || row.user_rating === 4) return -2
-    if (row.user_rating <= 2) return -3
+    if (row.user_rating >= 5) return row.liked ? 3.5 : 3
+    if (row.user_rating === 4) return row.liked ? 2.5 : 2
+    if (row.user_rating === 3) return 0.5
+    if (row.user_rating === 2) return -2
+    if (row.user_rating <= 1) return -3
   }
   if (row.user_rating === null && row.liked) return 2
   return 0
@@ -463,7 +463,7 @@ export async function getPersonalizedRecommendations(
 
     const positiveSeeds = pickPositiveSeeds(weightedRows)
     const negativeSeeds = allRows
-      .filter((r) => typeof r.user_rating === 'number' && r.user_rating <= 4)
+      .filter((r) => typeof r.user_rating === 'number' && r.user_rating <= 2)
       .slice(0, MAX_NEGATIVE_SEEDS)
 
     for (const seed of positiveSeeds) excludedIds.add(String(seed.tmdb_id))
