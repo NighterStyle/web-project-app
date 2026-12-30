@@ -1,43 +1,32 @@
 # Working Memory & Session State
 
 ## Stare Curenta
-- **Aplicatie**: Reelwatch (`main`, sincronizat cu `origin/main` la `c9a328a`, care include PR #1, PR #2 si PR #3 merge-uite).
+- **Aplicatie**: Reelwatch (`bufixes`, creat din `main` la `9613034`, care include PR #1–#6 merge-uite).
 - **Next.js**: `16.5.3` (upgradat de la `16.4.3` in PR #1).
-- **Schema**: `profiles`, `user_movies`, `featured_override`, `movie_reviews` (RLS activat pe toate) + RPC `get_movie_reviews(p_tmdb_id)`.
-- **Verificare**: PR #2 a trecut `npx tsc --noEmit`, `npm run lint` si `npm run build` (+ smoke test `next start`); PR #3 a trecut `npx tsc --noEmit && npm run lint` (0 erori, 0 warning-uri).
+- **Schema**: `profiles`, `user_movies`, `featured_override`, `movie_reviews` (RLS activat pe toate) + RPC `get_movie_reviews(p_tmdb_id)`. Rating-uri utilizator: `1–5` (`user_movies.user_rating`, `movie_reviews.rating`); rating-uri TMDB: `1–10`.
+- **Verificare**: `npx tsc --noEmit`, `npm run lint` si `npm run build` (13/13 pagini) trec cu `0` erori; live QA trecut pe desktop (`1280x800`), tableta (`700x900`) si mobil (`375x812`).
 
 ## Modificari recente
-- **PR #1 — Upgrade Next.js (`chore/next-upgrade-16.5.3`, merge `d08de79`)**:
-  - Upgrade Next.js de la `16.4.3` la `16.5.3` pentru security advisory.
-- **PR #2 — Ruta dedicata `/search` si simplificare `/discover` (`feat/dedicated-search-route`, merge `ea377b9`)**:
-  - Creat `src/app/search/page.tsx` (`◐ Partial Prerender`, `await connection()`, empty prompt fara query, formular mobil `sm:hidden` GET, rezultate cu tracking).
-  - `src/components/Navbar.tsx`: `NavbarSearch` invelit in `<Suspense>`, ruteaza direct catre `/search?q=...` (debounce 300ms), se sincronizeaza cu URL-ul pe `/search` si nu mai evidentiaza tab-ul `DISCOVER`.
-  - `src/app/discover/page.tsx` si `src/components/DiscoverControls.tsx`: pastrate doar filtrele Genre, Year, Sort + Reset (eliminat input-ul de search si butonul `APPLY`); linkurile vechi `/discover?q=...` fac redirect `307` catre `/search?q=...`.
-  - `src/components/MovieCard.tsx` si `src/app/movie/[id]/page.tsx`: prop optional `searchQuery` care propaga `?from=search&q=...` pentru a afisa `BACK TO SEARCH` inapoi la interogarea exacta.
-- **PR #3 — Recenzii compacte per film (`feat/movie-reviews`, merge `c9a328a`)**:
-  - `supabase/schema.sql` si `src/types/database.ts`: adaugat tabela `public.movie_reviews` (`unique (user_id, tmdb_id)`, `body` 1–1500 caractere, `rating` optional 1–10), index `idx_movie_reviews_tmdb_created`, trigger `trg_movie_reviews_updated_at`, RLS policies (`select` public, `insert/update` proprii, `delete` propriu sau admin) si RPC `public.get_movie_reviews(p_tmdb_id)` (`security definer`) pentru afisarea `username`/`avatar_url`.
-  - `src/lib/reviews.ts`: helper server `getMovieReviews(tmdbId)` care apeleaza RPC-ul si cade in siguranta pe `[]` daca migrarea nu e aplicata.
-  - `src/app/actions/reviews.ts`: server actions `upsertMovieReview` si `deleteMovieReview` cu validari, auth check, sincronizare `user_movies.user_rating` cand se trimite rating (implicit status `'watched'` daca filmul nu era urmarit) si `revalidatePath`.
-  - `src/components/MovieReviews.tsx`: sectiune compacta sub **Top Cast** pe `/movie/[id]` — afiseaza max 3 recenzii (`Show all`), toggle `Read more` la >240 caractere sau >4 linii, composer inline colapsat implicit.
-  - `src/app/movie/[id]/page.tsx`: link ancora `#reviews` in hero metadata (`N Reviews` / `Write a review`) si fetch paralel cu `user_movies` prin `Promise.all`.
-- **Fix prerender Next.js 16 pe `/` si `/discover`**: adaugat `await connection()` in `src/app/page.tsx` (`DashboardContent`) si in afara blocurilor `try/catch` din `src/lib/recommendations.ts` (`getFeaturedHeroOverride`, `getPersonalizedRecommendations`), pentru ca `@supabase/auth-js` apeleaza `Date.now()` in `getUser()`.
-- **Watchlist stabil**:
-  - `getUserCollectionMovies()` din `src/lib/user-movies.ts` accepta `orderBy: 'stable'` (`tmdb_id ASC` in loc de `updated_at DESC`), ca filmele sa nu mai sara pe prima pozitie cand apesi `WATCHING`.
-  - Creat `src/components/WatchlistGrid.tsx`: actualizare in-place pentru `watching` / `watchlist` fara `router.refresh()`, rollback izolat per card la eroare, fade-out (`opacity-0 scale-95`, 220ms) cand marchezi un film ca `watched`.
-  - `src/components/MovieCard.tsx` primeste optional `onStatusChange` si `isExiting`.
-- **Sortare client-side (`/watchlist` si `/library`)**:
-  - Creat `src/components/WatchlistSortMenu.tsx` (dropdown custom reutilizabil, generic, inchidere pe click in afara / `Escape`).
-  - `/watchlist`: `Date Added` (`created_at` DESC, tie-breaker `tmdb_id` ASC — fara `updated_at`), `Rating (Highest)` (TMDB), `Release Date (Newest)`.
-  - `/library`: mutat pe `src/components/LibraryGrid.tsx` cu `useMemo` si optiunile `Date Added`, `My Rating (Highest)`, `TMDB Rating (Highest)`, `Release Date (Newest)`.
-  - Adaugat `tmdbRating` si `createdAt` in `CollectionMovieItem` si `created_at` in `supabase/schema.sql` / `src/types/database.ts`. Daca tabela live din Supabase nu are inca `created_at`, aplicatia cade in siguranta pe `tmdb_id ASC`.
-- **Buton back contextual pe `/movie/[id]`**:
-  - `src/components/MovieCard.tsx` adauga `?from=library|watchlist|discover|search` in functie de ruta curenta (pe `/` nu pune query param; din `/search` adauga si `&q=...`).
-  - `src/app/movie/[id]/page.tsx` valideaza `from` printr-un map strict si afiseaza `BACK TO LIBRARY`, `BACK TO WATCHLIST`, `BACK TO DISCOVER`, `BACK TO SEARCH` sau `BACK TO DASHBOARD`.
+- **Branch `bufixes` — Fix prerender Next.js 16 (`await connection()`) + live QA**:
+  - Adaugat `await connection()` (`next/server`) in `src/lib/user-movies.ts` (`getUserCollectionMovies`), `src/app/movie/[id]/page.tsx` (`MovieDetailContent`), `src/app/profile/page.tsx` (`ProfileContent`) si `src/app/profile/edit/page.tsx` (`EditProfileContent`).
+  - Elimina eroarea `next dev` cu `Cache Components`: `Next.js encountered the unstable value Date.now() while prerendering.` pe `/watchlist`, `/library`, `/movie/[id]`, `/profile` si `/profile/edit`.
+  - Verificat live in browser (fluxuri publice si autentificate, cautare, filtre, sortari, recenzii CRUD, validare/editare profil, 404-uri, open-redirect guard pe `/login?next=//evil.com`, responsive fara overflow orizontal). Toate datele de test au fost revertite.
+- **PR #6 — Edit Profile (`feat/edit-profile`, merge `9613034`)**:
+  - Creat `src/app/profile/edit/page.tsx`, `src/app/actions/profile.ts` si `src/components/EditProfileForm.tsx`.
+  - Actualizare `username` (validare 2–30 caractere) si upload/eliminare avatar custom (crop patrat, max 5 MB), linkat din butonul `Edit Profile` pe `/profile`.
+- **PR #5 — Aliniere scala rating 1–5 (`fix/rating-scale-alignment`, merge `05705f6`)**:
+  - Aliniat rating-urile utilizatorului la `1–5` in `supabase/schema.sql`, `src/app/actions/movies.ts`, `src/app/actions/reviews.ts`, `src/app/movie/[id]/page.tsx`, `src/app/profile/page.tsx`, `src/components/MovieActions.tsx`, `src/components/MovieReviews.tsx`, `src/lib/recommendations.ts` si `src/lib/user-movies.ts`, pastrand scorurile TMDB clar etichetate ca `/ 10`.
+- **PR #4 — Navbar responsive (`feat/mobile-responsive-navbar`, merge `2555bf1`)**:
+  - Actualizat `src/components/Navbar.tsx` cu meniu hamburger pentru tableta (4 rute, fara search duplicat) si mobil (5 rute + iconita Search catre `/search`), inchidere pe click link, `Escape` si tap pe backdrop.
+- **Docs — `README.md` (`e71fa71`)**:
+  - Inlocuit template-ul `create-next-app` cu documentatia Reelwatch (#7 marcat done).
+- **PR #1–#3 (anterioare, merge-uite in `main`)**:
+  - PR #1 (`d08de79`): upgrade Next.js `16.4.3` → `16.5.3`.
+  - PR #2 (`ea377b9`): ruta dedicata `/search`, simplificare `/discover`, redirect `/discover?q=...` → `/search?q=...`, back link `?from=search&q=...`.
+  - PR #3 (`c9a328a`): recenzii compacte per film (`movie_reviews`, RPC `get_movie_reviews`, `src/lib/reviews.ts`, `src/app/actions/reviews.ts`, `src/components/MovieReviews.tsx`).
+- **Fix prerender Next.js 16 (anterior)** pe `/`, `/discover`, `/search` si in `NavbarLoader` (`src/app/layout.tsx`), plus watchlist stabil (`WatchlistGrid.tsx`), sortare client-side (`LibraryGrid.tsx`, `WatchlistSortMenu.tsx`) si back link contextual pe `/movie/[id]`.
 
 ## De retinut / next
-- **TODO list complet (cerinte scoala + backlog)**: vezi [`docs/todo.md`](file:///Users/cristian/web-project-app/docs/todo.md) (include #5 mobile nav, #7 `README.md`, scala rating 1–5 vs 1–10, migrari Supabase, git commits, code walkthrough).
-- **Working tree local**: modificari necomise in `AGENTS.md` (bloc `nextjs-agent-upgrade`), `package-lock.json` (actualizari tranzitive/dev) si fisierul untracked `image.png`.
-- **Migrari Supabase SQL Editor** (daca nu sunt rulate deja in baza live):
-  - `movie_reviews`, trigger-ul, RLS policies si functia `get_movie_reviews(integer)` din `supabase/schema.sql`.
-  - `alter table public.user_movies add column if not exists created_at timestamptz not null default now();`
-- Edit profile (`username`, `avatar_url`) si ruta `/auth/callback` (daca se activeaza email confirm / OAuth).
+- **TODO list complet**: vezi [`docs/todo.md`](file:///Users/cristian/web-project-app/docs/todo.md) — mai raman doar `Code walkthrough prep` si optional `/auth/callback`.
+- **Working tree local**: `package-lock.json` modificat (pre-existent) si fisierul untracked `image.png` — lasate neatinse.
+- **Note QA netestate**: `/admin`, upload efectiv de fisier avatar, click `Sign Out`, rulare `next start`, si re-verificare console warning `Performance.measure` pe 404 (`/movie/not-a-number`, `/movie/999999999`) dupa adaugarea `await connection()`.

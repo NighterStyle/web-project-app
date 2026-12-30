@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import {
   ArrowRightStartOnRectangleIcon,
   BookmarkIcon,
@@ -44,6 +45,7 @@ function ProfileSkeleton() {
 }
 
 async function ProfileContent() {
+  await connection()
   const supabase = await createClient()
   const {
     data: { user },

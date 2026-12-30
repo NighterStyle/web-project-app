@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getMovieDetails } from '@/lib/tmdb'
 import type { Movie, TrackingStatus } from '@/types/movie'
@@ -25,6 +26,7 @@ export async function getUserCollectionMovies(
   isAuthenticated: boolean
   items: CollectionMovieItem[]
 }> {
+  await connection()
   const supabase = await createClient()
   const {
     data: { user },
