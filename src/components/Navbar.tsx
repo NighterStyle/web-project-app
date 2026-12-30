@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
@@ -26,8 +26,44 @@ export interface NavbarProps {
   user?: NavbarUser | null
 }
 
-export function Navbar({ user = null }: NavbarProps) {
+function NavLinksList({ pathname }: { pathname: string | null }) {
+  return (
+    <nav className="hidden items-center gap-5 md:flex lg:gap-7">
+      {NAV_ITEMS.map((item) => {
+        const isActive =
+          pathname !== null &&
+          (item.href === '/'
+            ? pathname === '/'
+            : pathname === item.href || pathname.startsWith(`${item.href}/`))
+
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={cn(
+              'relative whitespace-nowrap py-1 text-xs font-medium tracking-[0.12em] transition-colors',
+              isActive
+                ? 'text-[#2EE59D]'
+                : 'text-[#8FA5A6] hover:text-[#E6EFEF]'
+            )}
+          >
+            {item.label}
+            {isActive && (
+              <span className="absolute right-0 -bottom-[2px] left-0 h-[1.5px] bg-[#2EE59D] shadow-[0_0_8px_rgba(46,229,157,0.7)]" />
+            )}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function ActiveNavLinks() {
   const pathname = usePathname()
+  return <NavLinksList pathname={pathname} />
+}
+
+export function Navbar({ user = null }: NavbarProps) {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -85,32 +121,9 @@ export function Navbar({ user = null }: NavbarProps) {
 
           <span className="hidden h-8 w-px shrink-0 bg-[#223638] md:block" />
 
-          <nav className="hidden items-center gap-5 md:flex lg:gap-7">
-            {NAV_ITEMS.map((item) => {
-              const isActive =
-                item.href === '/'
-                  ? pathname === '/'
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
-
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={cn(
-                    'relative whitespace-nowrap py-1 text-xs font-medium tracking-[0.12em] transition-colors',
-                    isActive
-                      ? 'text-[#2EE59D]'
-                      : 'text-[#8FA5A6] hover:text-[#E6EFEF]'
-                  )}
-                >
-                  {item.label}
-                  {isActive && (
-                    <span className="absolute right-0 -bottom-[2px] left-0 h-[1.5px] bg-[#2EE59D] shadow-[0_0_8px_rgba(46,229,157,0.7)]" />
-                  )}
-                </Link>
-              )
-            })}
-          </nav>
+          <Suspense fallback={<NavLinksList pathname={null} />}>
+            <ActiveNavLinks />
+          </Suspense>
         </div>
 
         {/* Right: Search + Avatar / Sign In */}
