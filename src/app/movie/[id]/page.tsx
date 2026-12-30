@@ -5,12 +5,15 @@ import {
   ArrowLeftIcon,
   ClockIcon,
   CalendarIcon,
+  ChatBubbleLeftIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
 import { StarIcon, FilmIcon } from '@heroicons/react/24/solid'
 import { getMovieDetails } from '@/lib/tmdb'
+import { getMovieReviews } from '@/lib/reviews'
 import { createClient } from '@/lib/supabase/server'
 import { MovieActions } from '@/components/MovieActions'
+import { MovieReviews } from '@/components/MovieReviews'
 import { Badge } from '@/components/ui/Badge'
 
 interface MoviePageProps {
@@ -75,16 +78,18 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const initialRecord = user
-    ? (
-        await supabase
+  const [initialRecord, reviews] = await Promise.all([
+    user
+      ? supabase
           .from('user_movies')
           .select('*')
           .eq('user_id', user.id)
           .eq('tmdb_id', movie.id)
           .maybeSingle()
-      ).data
-    : null
+          .then(({ data }) => data)
+      : Promise.resolve(null),
+    getMovieReviews(movie.id),
+  ])
 
   const runtimeLabel = formatRuntime(movie.runtime)
 
@@ -175,6 +180,17 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
                     <span>{runtimeLabel}</span>
                   </span>
                 )}
+                <a
+                  href="#reviews"
+                  className="inline-flex items-center gap-1.5 text-[#8FA5A6] transition-colors hover:text-[#2EE59D]"
+                >
+                  <ChatBubbleLeftIcon className="h-3.5 w-3.5" />
+                  <span>
+                    {reviews.length > 0
+                      ? `${reviews.length} ${reviews.length === 1 ? 'Review' : 'Reviews'}`
+                      : 'Write a review'}
+                  </span>
+                </a>
               </div>
 
               <p className="max-w-3xl text-sm leading-relaxed text-[#C9D6D7]">
@@ -258,6 +274,17 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
           </div>
         </section>
       )}
+
+      {/* Reviews */}
+      <section id="reviews" className="scroll-mt-24">
+        <MovieReviews
+          tmdbId={movie.id}
+          isAuthenticated={Boolean(user)}
+          currentUserId={user?.id ?? null}
+          initialUserRating={initialRecord?.user_rating ?? null}
+          initialReviews={reviews}
+        />
+      </section>
     </div>
   )
 }

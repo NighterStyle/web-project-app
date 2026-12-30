@@ -35,6 +35,20 @@ create table if not exists public.featured_override (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.movie_reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  tmdb_id integer not null,
+  rating smallint check (rating is null or (rating >= 1 and rating <= 10)),
+  body text not null check (char_length(trim(body)) between 1 and 1500),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, tmdb_id)
+);
+
+create index if not exists idx_movie_reviews_tmdb_created
+  on public.movie_reviews (tmdb_id, created_at desc);
+
 -- 2. Helper Functions & Triggers
 create or replace function public.is_admin()
 returns boolean
@@ -122,10 +136,49 @@ create trigger trg_featured_override_updated_at
   before update on public.featured_override
   for each row execute function public.set_updated_at();
 
+drop trigger if exists trg_movie_reviews_updated_at on public.movie_reviews;
+create trigger trg_movie_reviews_updated_at
+  before update on public.movie_reviews
+  for each row execute function public.set_updated_at();
+
+create or replace function public.get_movie_reviews(p_tmdb_id integer)
+returns table (
+  id uuid,
+  user_id uuid,
+  tmdb_id integer,
+  rating smallint,
+  body text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  username text,
+  avatar_url text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    r.id,
+    r.user_id,
+    r.tmdb_id,
+    r.rating,
+    r.body,
+    r.created_at,
+    r.updated_at,
+    p.username,
+    p.avatar_url
+  from public.movie_reviews r
+  left join public.profiles p on p.id = r.user_id
+  where r.tmdb_id = p_tmdb_id
+  order by r.updated_at desc;
+$$;
+
 -- 3. Row Level Security (RLS)
 alter table public.profiles enable row level security;
 alter table public.user_movies enable row level security;
 alter table public.featured_override enable row level security;
+alter table public.movie_reviews enable row level security;
 
 -- profiles policies
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
@@ -196,6 +249,28 @@ drop policy if exists "featured_override_delete_admin" on public.featured_overri
 create policy "featured_override_delete_admin"
   on public.featured_override for delete
   using (public.is_admin());
+
+-- movie_reviews policies
+drop policy if exists "movie_reviews_select_all" on public.movie_reviews;
+create policy "movie_reviews_select_all"
+  on public.movie_reviews for select
+  using (true);
+
+drop policy if exists "movie_reviews_insert_own" on public.movie_reviews;
+create policy "movie_reviews_insert_own"
+  on public.movie_reviews for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "movie_reviews_update_own" on public.movie_reviews;
+create policy "movie_reviews_update_own"
+  on public.movie_reviews for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "movie_reviews_delete_own_or_admin" on public.movie_reviews;
+create policy "movie_reviews_delete_own_or_admin"
+  on public.movie_reviews for delete
+  using (auth.uid() = user_id or public.is_admin());
 
 -- 4. Backfill any pre-existing auth.users missing a profile row
 insert into public.profiles (id, username, role)
