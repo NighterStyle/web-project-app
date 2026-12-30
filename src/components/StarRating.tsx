@@ -51,7 +51,7 @@ export function StarRating({
             onClick={() => editable && onChange?.(starValue)}
             onMouseEnter={() => editable && setHoveredRating(starValue)}
             className={cn(
-              'transition-transform focus:outline-none',
+              'group rounded-sm transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/70',
               editable ? 'cursor-pointer hover:scale-110' : 'cursor-default'
             )}
             aria-label={editable ? `Rate ${starValue} of ${maxRating}` : undefined}
@@ -59,7 +59,13 @@ export function StarRating({
             {isFilled ? (
               <StarSolid className={cn(iconSize, activeColor)} />
             ) : (
-              <StarOutline className={cn(iconSize, 'text-[#344B4E]')} />
+              <StarOutline
+                className={cn(
+                  iconSize,
+                  'text-[#5A7476]',
+                  editable && 'transition-colors group-hover:text-[#F5B942]/70'
+                )}
+              />
             )}
           </button>
         )

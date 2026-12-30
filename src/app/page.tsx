@@ -17,7 +17,7 @@ import {
 function DashboardSkeleton() {
   return (
     <div className="space-y-9 pb-8" aria-busy="true">
-      <div className="mx-auto h-[350px] w-full max-w-[1120px] animate-pulse rounded-xl border border-[#223638] bg-[#142123]/70" />
+      <div className="h-[295px] w-full animate-pulse rounded-xl border border-[#223638] bg-[#142123]/70" />
       <div className="space-y-3">
         <div className="h-5 w-48 animate-pulse rounded bg-[#142123]" />
         <div className="flex gap-3.5 overflow-hidden py-3">

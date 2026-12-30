@@ -78,10 +78,10 @@ export function WatchlistSortMenu<T extends string = WatchlistSortOption>({
         aria-label={`${ariaLabelPrefix} ${activeOption.label}`}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          'inline-flex h-8 max-w-full items-center gap-2 rounded-lg border bg-[#0D1617]/80 px-3 text-xs backdrop-blur-md transition-all duration-150 ease-out focus-visible:outline-none',
+          'inline-flex h-9 max-w-full items-center gap-2 rounded-lg border bg-[#0D1617]/80 px-3 text-xs backdrop-blur-md transition-all duration-150 ease-out focus-visible:outline-none',
           open
             ? 'border-[#2EE59D]/70 text-[#E6EFEF] shadow-[0_0_16px_-6px_rgba(46,229,157,0.5)]'
-            : 'border-white/10 text-[#C9D6D7] hover:border-[#2EE59D]/45 hover:text-[#E6EFEF]'
+            : 'border-[#223638] text-[#C9D6D7] hover:border-[#2EE59D]/45 hover:text-[#E6EFEF]'
         )}
       >
         <BarsArrowDownIcon className="h-3.5 w-3.5 shrink-0 text-[#2EE59D]/85" />
@@ -102,7 +102,7 @@ export function WatchlistSortMenu<T extends string = WatchlistSortOption>({
       <div
         aria-hidden={!open}
         className={cn(
-          'absolute right-0 z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-lg border border-white/10 bg-[#0D1617]/95 py-1 shadow-xl backdrop-blur-md transition-all duration-150 ease-out',
+          'absolute right-0 z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-lg border border-[#223638] bg-[#101B1D] py-1 shadow-xl backdrop-blur-md transition-all duration-150 ease-out',
           open
             ? 'translate-y-0 scale-100 opacity-100'
             : 'pointer-events-none -translate-y-1 scale-95 opacity-0'

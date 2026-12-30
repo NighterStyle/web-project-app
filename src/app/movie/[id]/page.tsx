@@ -6,7 +6,6 @@ import {
   ArrowLeftIcon,
   ClockIcon,
   CalendarIcon,
-  ChatBubbleLeftIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
 import { StarIcon, FilmIcon } from '@heroicons/react/24/solid'
@@ -123,9 +122,9 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0D1617] via-[#0D1617]/80 to-[#0D1617]/55" />
         </div>
 
-        <div className="relative z-10 grid gap-7 p-6 sm:p-8 md:grid-cols-[240px_1fr] lg:p-10">
+        <div className="relative z-10 grid gap-5 p-5 sm:gap-7 sm:p-8 md:grid-cols-[240px_1fr] lg:p-10">
           {/* Poster */}
-          <div className="mx-auto w-[200px] overflow-hidden rounded-lg border border-[#223638] bg-[#0D1617] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.9)] md:mx-0 md:w-full">
+          <div className="mx-auto w-[148px] self-start overflow-hidden rounded-lg border border-[#223638] bg-[#0D1617] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.9)] sm:w-[190px] md:mx-0 md:w-full">
             <div className="aspect-[2/3]">
               {movie.posterUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -154,7 +153,7 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
               </div>
 
               <div>
-                <h1 className="font-display text-3xl font-semibold tracking-[0.06em] text-[#E6EFEF] sm:text-4xl lg:text-[2.65rem] lg:leading-tight">
+                <h1 className="font-display text-2xl font-semibold leading-tight tracking-[0.06em] text-[#E6EFEF] uppercase sm:text-4xl lg:text-[2.5rem]">
                   {movie.title}
                 </h1>
                 {movie.tagline && (
@@ -185,17 +184,6 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
                     <span>{runtimeLabel}</span>
                   </span>
                 )}
-                <a
-                  href="#reviews"
-                  className="inline-flex items-center gap-1.5 text-[#8FA5A6] transition-colors hover:text-[#2EE59D]"
-                >
-                  <ChatBubbleLeftIcon className="h-3.5 w-3.5" />
-                  <span>
-                    {reviews.length > 0
-                      ? `${reviews.length} ${reviews.length === 1 ? 'Review' : 'Reviews'}`
-                      : 'Write a review'}
-                  </span>
-                </a>
               </div>
 
               <p className="max-w-3xl text-sm leading-relaxed text-[#C9D6D7]">
@@ -207,6 +195,7 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
               tmdbId={movie.id}
               isAuthenticated={Boolean(user)}
               initialRecord={initialRecord}
+              reviewCount={reviews.length}
             />
           </div>
         </div>
@@ -259,8 +248,8 @@ async function MovieDetailContent({ params, searchParams }: MoviePageProps) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <UserIcon className="h-8 w-8 text-[#223638]" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#142123] to-[#0D1617]">
+                      <UserIcon className="h-8 w-8 text-[#8FA5A6]/45" />
                     </div>
                   )}
                 </div>

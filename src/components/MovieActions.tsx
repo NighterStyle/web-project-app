@@ -7,8 +7,14 @@ import {
   EyeIcon,
   CheckCircleIcon,
   HeartIcon,
+  ChatBubbleLeftIcon,
 } from '@heroicons/react/24/outline'
-import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid'
+import {
+  BookmarkIcon as BookmarkSolid,
+  EyeIcon as EyeSolid,
+  CheckCircleIcon as CheckCircleSolid,
+  HeartIcon as HeartSolid,
+} from '@heroicons/react/24/solid'
 import {
   setMovieStatus,
   toggleMovieLike,
@@ -23,22 +29,40 @@ export interface MovieActionsProps {
   tmdbId: number
   isAuthenticated: boolean
   initialRecord: UserMovie | null
+  reviewCount?: number
 }
 
 const STATUS_OPTIONS: {
   value: UserMovieStatus
   label: string
   Icon: typeof BookmarkIcon
+  ActiveIcon: typeof BookmarkSolid
 }[] = [
-  { value: 'watchlist', label: 'Watchlist', Icon: BookmarkIcon },
-  { value: 'watching', label: 'Watching', Icon: EyeIcon },
-  { value: 'watched', label: 'Watched', Icon: CheckCircleIcon },
+  {
+    value: 'watchlist',
+    label: 'Watchlist',
+    Icon: BookmarkIcon,
+    ActiveIcon: BookmarkSolid,
+  },
+  {
+    value: 'watching',
+    label: 'Watching',
+    Icon: EyeIcon,
+    ActiveIcon: EyeSolid,
+  },
+  {
+    value: 'watched',
+    label: 'Watched',
+    Icon: CheckCircleIcon,
+    ActiveIcon: CheckCircleSolid,
+  },
 ]
 
 export function MovieActions({
   tmdbId,
   isAuthenticated,
   initialRecord,
+  reviewCount = 0,
 }: MovieActionsProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -147,11 +171,12 @@ export function MovieActions({
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#223638] bg-[#142123]/85 p-5 backdrop-blur-sm">
+    <div className="space-y-4 rounded-xl border border-[#223638] bg-[#142123]/85 p-4 sm:p-5 backdrop-blur-sm">
       {/* Status buttons */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        {STATUS_OPTIONS.map(({ value, label, Icon }) => {
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+        {STATUS_OPTIONS.map(({ value, label, Icon, ActiveIcon }) => {
           const active = status === value
+          const isPrimaryEmptyCta = status === null && value === 'watchlist'
           return (
             <button
               key={value}
@@ -160,14 +185,20 @@ export function MovieActions({
               aria-pressed={active}
               onClick={() => handleStatus(value)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium tracking-[0.08em] uppercase transition-all',
+                'inline-flex items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium tracking-[0.08em] uppercase transition-all',
                 active
                   ? 'border-[#2EE59D] bg-[#1E8A63]/35 text-[#2EE59D] shadow-[0_0_16px_-5px_rgba(46,229,157,0.5)]'
-                  : 'border-[#223638] bg-[#0D1617]/80 text-[#8FA5A6] hover:border-[#2EE59D]/50 hover:text-[#E6EFEF]',
+                  : isPrimaryEmptyCta
+                    ? 'border-[#2EE59D]/55 bg-[#1E8A63]/20 text-[#E6EFEF] hover:border-[#2EE59D] hover:bg-[#1E8A63]/40 hover:text-white'
+                    : 'border-[#223638] bg-[#0D1617]/80 text-[#8FA5A6] hover:border-[#2EE59D]/50 hover:text-[#E6EFEF]',
                 'disabled:opacity-60'
               )}
             >
-              <Icon className="h-4 w-4" />
+              {active ? (
+                <ActiveIcon className="h-4 w-4" />
+              ) : (
+                <Icon className="h-4 w-4" />
+              )}
               <span>{label}</span>
             </button>
           )
@@ -179,7 +210,7 @@ export function MovieActions({
           onClick={handleLike}
           aria-pressed={liked}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium tracking-[0.08em] uppercase transition-all',
+            'inline-flex items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium tracking-[0.08em] uppercase transition-all',
             liked
               ? 'border-[#2EE59D] bg-[#1E8A63]/25 text-[#2EE59D] shadow-[0_0_16px_-5px_rgba(46,229,157,0.45)]'
               : 'border-[#223638] bg-[#0D1617]/80 text-[#8FA5A6] hover:border-[#2EE59D]/50 hover:text-[#E6EFEF]',
@@ -209,16 +240,36 @@ export function MovieActions({
             tone="gold"
             onChange={handleRating}
           />
-          <span className="text-xs font-semibold text-[#E6EFEF] tabular-nums">
-            {rating ? `${rating} / 5` : 'Unrated'}
+          <span
+            className={cn(
+              'text-xs tabular-nums',
+              rating
+                ? 'font-semibold text-[#E6EFEF]'
+                : 'font-medium text-[#8FA5A6]'
+            )}
+          >
+            {rating ? `${rating} / 5` : 'Rate this film'}
           </span>
         </div>
 
-        {!isAuthenticated && (
-          <span className="text-[11px] text-[#8FA5A6]">
-            Sign in required to save tracking data.
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {!isAuthenticated && (
+            <span className="text-[11px] text-[#8FA5A6]">
+              Sign in required to save tracking data.
+            </span>
+          )}
+          <a
+            href="#reviews"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8FA5A6] transition-colors hover:text-[#2EE59D]"
+          >
+            <ChatBubbleLeftIcon className="h-3.5 w-3.5" />
+            <span>
+              {reviewCount > 0
+                ? `${reviewCount} ${reviewCount === 1 ? 'Review' : 'Reviews'}`
+                : 'Write a review'}
+            </span>
+          </a>
+        </div>
       </div>
 
       {error && (

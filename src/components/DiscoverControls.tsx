@@ -192,7 +192,7 @@ export function DiscoverControls({
   const hasFilters = Boolean(genre || year || sort !== 'popularity.desc')
 
   return (
-    <div className="relative z-30 flex flex-wrap items-center gap-3 rounded-xl border border-[#223638] bg-[#142123]/80 p-3.5 backdrop-blur-sm">
+    <div className="relative z-30 inline-flex w-fit max-w-full flex-wrap items-center gap-2.5 rounded-xl border border-[#223638] bg-[#142123]/80 p-2.5 backdrop-blur-sm">
       <FilterSelect
         value={genre}
         options={genreOptions}

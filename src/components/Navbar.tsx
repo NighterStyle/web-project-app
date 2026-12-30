@@ -49,8 +49,9 @@ function NavLinksList({ pathname }: { pathname: string | null }) {
           <Link
             key={item.label}
             href={item.href}
+            aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'relative whitespace-nowrap py-1 text-xs font-medium tracking-[0.12em] transition-colors',
+              'relative whitespace-nowrap rounded py-1 text-xs font-medium tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/70',
               isActive
                 ? 'text-[#2EE59D]'
                 : 'text-[#8FA5A6] hover:text-[#E6EFEF]'
@@ -172,7 +173,7 @@ function PhoneSearchTrigger({ isActive }: { isActive: boolean }) {
       aria-label="Search films"
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-[#142123]/80 transition-colors sm:hidden',
+        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-[#142123]/80 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/70 sm:hidden',
         isActive
           ? 'border-[#2EE59D]/60 text-[#2EE59D]'
           : 'border-[#223638] text-[#8FA5A6] hover:border-[#2EE59D]/45 hover:text-[#E6EFEF]'
@@ -331,9 +332,9 @@ export function Navbar({ user = null }: NavbarProps) {
                 href="/profile"
                 aria-label={`${user.username} — Level ${user.level} ${user.rank}`}
                 title={`${user.username} • ${user.rank}`}
-                className="group relative flex shrink-0 items-center justify-center pb-1.5"
+                className="group relative flex shrink-0 items-center justify-center"
               >
-                <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#2EE59D]/60 bg-[#142123] shadow-[0_0_16px_-4px_rgba(46,229,157,0.45)] transition-transform group-hover:scale-105 group-hover:border-[#2EE59D]">
+                <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[#2EE59D]/60 bg-[#142123] shadow-[0_0_16px_-4px_rgba(46,229,157,0.45)] transition-transform group-hover:scale-105 group-hover:border-[#2EE59D] sm:h-10 sm:w-10">
                   {user.avatarUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -345,7 +346,7 @@ export function Navbar({ user = null }: NavbarProps) {
                     <UserIcon className="h-5 w-5 -translate-y-0.5 text-[#E6EFEF]/90" />
                   )}
                 </div>
-                <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#223638] bg-[#0D1617] px-2 py-[2px] text-[9px] font-semibold leading-none tracking-[0.08em] text-[#E6EFEF]">
+                <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#223638] bg-[#0D1617] px-2 py-[2px] text-[9px] font-semibold leading-none tracking-[0.08em] text-[#E6EFEF]">
                   LVL {user.level}
                 </span>
               </Link>
@@ -366,7 +367,7 @@ export function Navbar({ user = null }: NavbarProps) {
               aria-label={
                 menuOpen ? 'Close navigation menu' : 'Open navigation menu'
               }
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#223638] bg-[#142123]/80 text-[#E6EFEF] transition-colors hover:border-[#2EE59D]/60 hover:text-[#2EE59D] md:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#223638] bg-[#142123]/80 text-[#E6EFEF] transition-colors hover:border-[#2EE59D]/60 hover:text-[#2EE59D] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/70 md:hidden"
             >
               {menuOpen ? (
                 <XMarkIcon className="h-5 w-5" />

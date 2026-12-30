@@ -36,7 +36,10 @@
    - Stacked `Cinzel` title (`THE THIRD` / `ECLIPSE`).
    - Rating chip (`★ 9.4 / 10`) + dot-separated genre metadata (`NOIR • OCCULT • SCI-FI`).
    - Translucent emerald CTA button (`TRACK FILM`).
-3. **Horizontal Poster Carousels:**
+3. **Horizontal Poster Carousels & Grids:**
    - Section header in `Cinzel` uppercase + thin `#223638` horizontal divider line + prev/next square arrow buttons.
-   - Portrait `aspect-[2/3]` movie cards with dark bottom gradient, compact rating (`★ 9.4`), status badge (`WATCHED` / `WATCHING` / `QUEUED`), and thin progress bar (`%`).
-   - First/active card displays crisp `#2EE59D` border + spectral emerald glow.
+   - Desktop poster grids standardized to `lg:grid-cols-6` (matching `Picked For Your Taste`, `/discover`, `/search`, and `/watchlist`).
+   - Portrait `aspect-[2/3]` movie cards with subtle inset hairline framing (`ring-1 ring-inset ring-[#E6EFEF]/10`), dark bottom scrim, resting semantic status badge (`WATCHED` emerald `#2EE59D`, `WATCHING` gold `#F5B942`), and thin `#2EE59D` progress bar **only** for partial progress (`0 < % < 100`).
+   - Never use off-palette hues (e.g. purple) for card tracking states. Match `WATCHING` card border, badge, and active button to `#F5B942`; keep `WATCHED` in `#2EE59D`.
+   - On touch devices (`@media (hover: none)`), keep quick actions and compact title/rating captions visible, and move status badges to top-left to avoid overlapping bottom controls.
+   - First/active carousel card displays crisp `#2EE59D` border + spectral emerald glow; avoid per-card JS `filter: blur()` on carousel edges (use narrow, soft edge veils and clip-only opacity/scale attenuation).
