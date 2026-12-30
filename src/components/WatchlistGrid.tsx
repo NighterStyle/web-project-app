@@ -9,10 +9,22 @@ import {
   WatchlistSortMenu,
   type WatchlistSortOption,
 } from '@/components/WatchlistSortMenu'
+import { cn } from '@/lib/utils'
 import type { CollectionMovieItem } from '@/lib/user-movies'
 import type { UserMovieStatus } from '@/types/database'
 
 const EXIT_DURATION_MS = 220
+
+type WatchlistStatusFilter = 'all' | 'watching' | 'watchlist'
+
+const STATUS_FILTER_OPTIONS: readonly {
+  value: WatchlistStatusFilter
+  label: string
+}[] = [
+  { value: 'all', label: 'All' },
+  { value: 'watching', label: 'Watching' },
+  { value: 'watchlist', label: 'Queued' },
+]
 
 export interface WatchlistGridProps {
   initialItems: CollectionMovieItem[]
@@ -25,6 +37,7 @@ function getNumericId(id: string): number {
 
 export function WatchlistGrid({ initialItems }: WatchlistGridProps) {
   const [items, setItems] = useState<CollectionMovieItem[]>(initialItems)
+  const [statusFilter, setStatusFilter] = useState<WatchlistStatusFilter>('all')
   const [sortBy, setSortBy] = useState<WatchlistSortOption>('added_desc')
   const [exitingIds, setExitingIds] = useState<Set<string>>(() => new Set())
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
@@ -40,7 +53,15 @@ export function WatchlistGrid({ initialItems }: WatchlistGridProps) {
   }, [])
 
   const sortedItems = useMemo(() => {
-    const copy = [...items]
+    const filtered =
+      statusFilter === 'all'
+        ? items
+        : items.filter(
+            (item) =>
+              item.movie.userStatus === statusFilter ||
+              exitingIds.has(item.movie.id)
+          )
+    const copy = [...filtered]
 
     copy.sort((a, b) => {
       if (sortBy === 'rating_desc') {
@@ -76,7 +97,7 @@ export function WatchlistGrid({ initialItems }: WatchlistGridProps) {
     })
 
     return copy
-  }, [items, sortBy])
+  }, [items, sortBy, statusFilter, exitingIds])
 
   async function handleStatusChange(
     movieId: string,
@@ -207,23 +228,58 @@ export function WatchlistGrid({ initialItems }: WatchlistGridProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs text-[#8FA5A6] tabular-nums">
-          {items.length} {items.length === 1 ? 'film' : 'films'}
+          {sortedItems.length} {sortedItems.length === 1 ? 'film' : 'films'}
         </span>
-        <WatchlistSortMenu value={sortBy} onChange={setSortBy} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Filter watchlist by status"
+            className="inline-grid h-9 grid-cols-3 items-center gap-1 rounded-lg border border-[#223638] bg-[#0D1617]/80 p-1 backdrop-blur-md"
+          >
+            {STATUS_FILTER_OPTIONS.map((option) => {
+              const isActive = statusFilter === option.value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setStatusFilter(option.value)}
+                  className={cn(
+                    'inline-flex h-full items-center justify-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2EE59D]/70',
+                    isActive
+                      ? 'bg-[#2EE59D]/15 text-[#2EE59D]'
+                      : 'text-[#8FA5A6] hover:bg-white/5 hover:text-[#E6EFEF]'
+                  )}
+                >
+                  {option.label}
+                </button>
+              )
+            })}
+          </div>
+          <WatchlistSortMenu value={sortBy} onChange={setSortBy} />
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {sortedItems.map(({ movie }, idx) => (
-          <MovieCard
-            key={movie.id}
-            movie={movie}
-            actionMode="watchlist"
-            isExiting={exitingIds.has(movie.id)}
-            toneIndex={idx}
-            onStatusChange={handleStatusChange}
-          />
-        ))}
-      </div>
+      {sortedItems.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-[#223638] bg-[#142123]/60 px-6 py-14 text-center">
+          <p className="text-xs text-[#8FA5A6]">
+            No {statusFilter === 'watching' ? 'watching' : 'queued'} films yet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {sortedItems.map(({ movie }, idx) => (
+            <MovieCard
+              key={movie.id}
+              movie={movie}
+              actionMode="watchlist"
+              isExiting={exitingIds.has(movie.id)}
+              toneIndex={idx}
+              onStatusChange={handleStatusChange}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
