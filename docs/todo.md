@@ -10,7 +10,7 @@
   - Add a mobile menu (hamburger drawer or compact bottom bar) so phone users (`< md`) can navigate between all main routes and access `/search`.
   - Verify layout on both laptop and phone viewports.
 
-- [ ] **#7 Replace boilerplate `README.md`**
+- [x] **#7 Replace boilerplate `README.md`**
   - Currently `README.md` is still the default `create-next-app` template.
   - Document: what Reelwatch does, main features, tech stack (Next.js 16.5.3, React 19, Tailwind CSS v4, Supabase, TMDB API), required `.env.local` variables (Supabase URL/anon key + TMDB API key), local setup/run commands (`npm install`, `npm run dev`, `npm run build`, `npm run lint`), and Supabase schema setup (`supabase/schema.sql`).
 
